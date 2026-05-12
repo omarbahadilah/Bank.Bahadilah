@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>بنك باهديله | الحساب</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    /* ══ Balance Widget ══ */
+.bal-widget-card {
+  background: linear-gradient(135deg, var(--primary) 0%, #0a6b54 100%);
+  border-radius: 22px;
+  padding: 24px 46px 18px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(13,140,111,.35);
+  min-height: 170px;
+}
+.bal-widget-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; left: -40px;
+  width: 180px; height: 180px;
+  background: rgba(255,255,255,.07);
+  border-radius: 50%;
+}
+.bal-widget-card::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; right: -20px;
+  width: 140px; height: 140px;
+  background: rgba(255,255,255,.05);
+  border-radius: 50%;
+}
+
+/* 🌟 تنسيق أسهم التنقل 🌟 */
+.bal-arrow {
+  position: absolute;
+  top: 56%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  z-index: 10;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+.bal-arrow:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-50%) scale(1.08);
+}
+.bal-arrow.right { right: 10px; }
+.bal-arrow.left { left: 10px; }
+
+.bal-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  position: relative;
+  z-index: 1;
+}
+.bal-tab {
+  flex: 1;
+  padding: 7px 0;
+  border: 1.5px solid rgba(255,255,255,.3);
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255,255,255,.7);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .25s;
+  font-family: inherit;
+}
+.bal-tab.active {
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  border-color: rgba(255,255,255,.6);
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.bal-tab:hover:not(.active) {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+}
+.bal-slides {
+  position: relative;
+  z-index: 1;
+}
+.bal-slide {
+  display: none;
+  animation: slideIn .3s ease;
+}
+.bal-slide.active { display: block; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+.bal-label {
+  font-size: 13px;
+  color: rgba(255,255,255,.75);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.bal-amount {
+  font-size: 36px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+  word-break: break-all;
+}
+.bal-acc {
+  font-size: 12px;
+  color: rgba(255,255,255,.6);
+  background: rgba(0,0,0,.15);
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+.bal-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+  position: relative;
+  z-index: 1;
+}
+.bal-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.3);
+  cursor: pointer;
+  transition: all .25s;
+}
+.bal-dot.active {
+  background: #fff;
+  width: 20px;
+  border-radius: 4px;
+}
+    .side-brand > div > div:first-child { color: #0d8c6f !important; }
+    .side-brand > div > div:last-child  { color: #c9a84c !important; font-weight: 600; }
+    .notif-wrap{position:relative}
+    .notif-panel{right:auto;left:0}
+    .stat-row{display:flex;gap:8px;align-items:center}
+    .benef-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .benef-item{display:flex;justify-content:space-between;align-items:center;
+      padding:10px 14px;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
+    .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center}
+    .modal-bg.open{display:flex}
+    .modal{background:var(--card);border-radius:20px;padding:28px;width:100%;max-width:420px;
+      box-shadow:0 8px 40px rgba(0,0,0,.18)}
+    .modal h2{margin-bottom:16px;font-size:18px}
+    .modal-btns{display:flex;gap:10px;margin-top:16px}
+    .modal-btns .btn{flex:1}
+    .confirm-modal{max-width:360px;text-align:center}
+    .confirm-modal p{margin-bottom:6px;font-size:15px}
+    .confirm-modal .name-preview{font-size:18px;font-weight:700;color:var(--primary);margin:10px 0}
+    .pwd-field-wrap{position:relative}
+    .pwd-toggle{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);padding:0;display:flex;align-items:center;justify-content:center}
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="side">
+    <div class="side-brand">
+      <div class="side-logo">
+        <img src="logo.png" alt="logo"
+          onerror="this.parentElement.innerHTML='<div style=&quot;display:grid;place-items:center;height:100%;font-size:20px;font-weight:700;color:var(--primary)&quot;>ب</div>'"/>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:15px" data-i18n="bankName">بنك باهديله</div>
+        <div class="muted" id="sideUserName" style="font-size:12px">—</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-page="home"><span class="icon">🏠</span><span data-i18n="home">الرئيسية</span></button>
+      <button class="nav-btn" data-page="transfer"><span class="icon">💸</span><span data-i18n="transfer">التحويل</span></button>
+      <button class="nav-btn" data-page="exchange"><span class="icon">💱</span><span data-i18n="exchange">المصارفة</span></button>
+      <button class="nav-btn" data-page="transactions"><span class="icon">📋</span><span data-i18n="transactions">المعاملات</span></button>
+      <button class="nav-btn" data-page="settings"><span class="icon">⚙️</span><span data-i18n="settings">الإعدادات</span></button>
+      <button class="nav-btn" id="logoutNavBtn" style="margin-top:auto;color:var(--danger)">
+        <span class="icon">🚪</span><span data-i18n="logout">تسجيل الخروج</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <div>
+        <h1 id="pageTitle" data-i18n="home">الرئيسية</h1>
+        <div class="muted" id="pageSub" style="margin-top:4px" data-i18n="pageSub">إدارة حسابك من مكان واحد</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="notif-wrap">
+          <button class="notif-btn" id="notifBtn">🔔
+            <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+          </button>
+          <div class="notif-panel" id="notifPanel">
+            <div style="padding:14px 16px;font-weight:700;border-bottom:1px solid var(--line)" data-i18n="notifications">التنبيهات</div>
+            <div id="notifList">
+              <div class="notif-item muted" data-i18n="noNotif">لا توجد تنبيهات</div>
+            </div>
+          </div>
+        </div>
+        <div class="pill" id="accNumPill">—</div>
+      </div>
+    </div>
+
+    <!-- الرئيسية -->
+    <div class="page active" id="page-home">
+      <div class="grid-2">
+        <!-- ══ BALANCE WIDGET ══ -->
+        <div class="bal-widget-card">
+          <!-- 🌟 أسهم التنقل 🌟 -->
+          <button class="bal-arrow right" onclick="moveBalSlide('right')">&#10095;</button> <!-- ❯ -->
+          <button class="bal-arrow left" onclick="moveBalSlide('left')">&#10094;</button>  <!-- ❮ -->
+
+          <div class="bal-tabs">
+            <button class="bal-tab active" data-cur="YER" onclick="switchBalTab('YER')">🇾🇪 YER</button>
+            <button class="bal-tab" data-cur="SAR" onclick="switchBalTab('SAR')">🇸🇦 SAR</button>
+            <button class="bal-tab" data-cur="USD" onclick="switchBalTab('USD')">🇺🇸 USD</button>
+          </div>
+          <div class="bal-slides" style="text-align:center">
+            <div class="bal-slide active" id="slide-YER">
+              <div class="bal-label" data-i18n="yer">ريال يمني</div>
+              <div class="bal-amount" id="wBalYER">—</div>
+              <div class="bal-acc" id="wAccYER">—</div>
+            </div>
+            <div class="bal-slide" id="slide-SAR">
+              <div class="bal-label" data-i18n="sar">ريال سعودي</div>
+              <div class="bal-amount" id="wBalSAR">—</div>
+              <div class="bal-acc" id="wAccSAR">—</div>
+            </div>
+            <div class="bal-slide" id="slide-USD">
+              <div class="bal-label" data-i18n="usd">دولار</div>
+              <div class="bal-amount" id="wBalUSD">—</div>
+              <div class="bal-acc" id="wAccUSD">—</div>
+            </div>
+          </div>
+          <div class="bal-dots">
+            <span class="bal-dot active" data-cur="YER" onclick="switchBalTab('YER')"></span>
+            <span class="bal-dot" data-cur="SAR" onclick="switchBalTab('SAR')"></span>
+            <span class="bal-dot" data-cur="USD" onclick="switchBalTab('USD')"></span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="rate-widget">
+            <div style="font-weight:700;margin-bottom:10px" data-i18n="todayRate">سعر الصرف اليوم</div>
+            <div class="rate-row"><span>1 USD</span><strong id="rUSDYER">1593.75 YER</strong></div>
+            <div class="rate-row"><span>1 SAR</span><strong id="rSARYER">425 YER</strong></div>
+            <div class="rate-row"><span>1 USD</span><strong id="rUSDSAR">3.75ٍ SAR</strong></div>
+          </div>
+          <section class="card" style="padding:16px">
+            <div class="stat-row">
+              <span class="muted" style="font-size:13px" data-i18n="todayTx">المعاملات اليوم</span>
+              <strong id="todayTxCount" style="margin-right:auto">—</strong>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section class="card section">
+        <h2 data-i18n="lastTx">آخر المعاملات</h2>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th data-i18n="ref">المرجع</th>
+            <th data-i18n="from">من</th>
+            <th data-i18n="to">إلى</th>
+            <th data-i18n="txType">النوع</th>
+            <th data-i18n="amount">المبلغ</th>
+            <th data-i18n="noteCol">الملاحظة</th>
+            <th data-i18n="statusCol">الحالة</th>
+            <th data-i18n="date">التاريخ</th>
+          </tr></thead>
+          <tbody id="homeTxBody"><tr><td colspan="8" class="muted" data-i18n="loading">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="social-footer">
+        <p class="muted" data-i18n="followUs">تابعنا على</p>
+        <div class="social-links">
+          <a href="https://x.com/BahadilahBank">𝕏</a>
+          <a href="https://www.instagram.com/bahadilah.bank?igsh=MXcwNTd4bGx5am5wcw==" class="social-icon instagram" target="_blank">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9z"/>
+    <path d="M12 7.2A4.8 4.8 0 1 1 7.2 12 4.81 4.81 0 0 1 12 7.2zm0 2A2.8 2.8 0 1 0 14.8 12 2.8 2.8 0 0 0 12 9.2z"/>
+    <circle cx="17.4" cy="6.6" r="1.1"/>
+  </svg>
+</a>
+          <a href="https://www.facebook.com/profile.php?id=61589623435895">f</a>
+        </div>
+        <div class="bank-contact">
+          <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+            <span>📞 779426640</span>
+            <span>|</span>
+            <span>📧 <a href="mailto:Bahadilah.Bank@gmail.com" style="color:var(--primary)">Bahadilah.Bank@gmail.com</a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- التحويل -->
+    <div class="page" id="page-transfer">
+      <div class="grid-2">
+        <section class="card">
+          <h2 data-i18n="transfer">التحويل</h2>
+          <div class="field">
+            <label data-i18n="transferCur">عملة التحويل</label>
+            <select id="trCurrency">
+              <option value="YER" data-i18n="opt_YER">🇾🇪 ريال يمني</option>
+              <option value="SAR" data-i18n="opt_SAR">🇸🇦 ريال سعودي</option>
+              <option value="USD" data-i18n="opt_USD">🇺🇸 دولار</option>
+            </select>
+          </div>
+          <div class="field"><label data-i18n="benefAccount">رقم حساب المستفيد</label><input id="trAccount" type="text" placeholder="BB-..."/></div>
+          <div class="field"><label data-i18n="benefName">الاسم الرباعي للمستفيد</label><input id="trName" type="text"/></div>
+          <div class="field"><label data-i18n="amountLabel">المبلغ</label><input id="trAmount" type="number" min="1" placeholder="1000"/></div>
+          <div class="field">
+            <label data-i18n="transferType">نوع الحوالة</label>
+            <select id="trType">
+              <option value="personal" data-i18n="trType1">مصاريف شخصية</option>
+              <option value="business" data-i18n="trType2">صفقة تجارية</option>
+              <option value="university" data-i18n="trType3">مصاريف جامعة</option>
+              <option value="family" data-i18n="trType4">مصاريف عائلية</option>
+            </select>
+          </div>
+          <div class="field"><label data-i18n="noteLabel">ملاحظة (اختياري):</label><input id="trNote" type="text"/></div>
+          <button class="btn btn-primary btn-full" id="trBtn" data-i18n="sendTransfer">إرسال التحويل</button>
+          <div class="form-msg" id="trMsg"></div>
+        </section>
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h2 style="margin:0" data-i18n="beneficiaries">المستفيدون</h2>
+            <button class="btn btn-outline" id="openBenefModal" style="padding:7px 14px;font-size:13px" data-i18n="addBenef">+ إضافة مستفيد</button>
+          </div>
+          <div class="benef-list" id="benefList">
+            <div class="muted" style="font-size:13px" data-i18n="noBenef">لا يوجد مستفيدون بعد</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- المصارفة -->
+    <div class="page" id="page-exchange">
+      <div class="grid-2">
+        <section class="card">
+          <h2 data-i18n="exchange">المصارفة</h2>
+          <div class="field">
+            <label data-i18n="fromCur">العملة المراد صرفها</label>
+            <select id="exFrom" onchange="calcExchange()">
+              <option value="USD" data-i18n="opt_USD_short">🇺🇸 USD — دولار</option>
+              <option value="SAR" data-i18n="opt_SAR_short">🇸🇦 SAR — ريال سعودي</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="targetCur">العملة الوجهة</label>
+            <input type="text" id="targetCurDisplay" disabled
+              style="background:var(--bg);color:var(--muted);cursor:not-allowed"/>
+          </div>
+          <div class="field">
+            <label data-i18n="amountLabel">المبلغ</label>
+            <input type="number" id="exAmount" oninput="calcExchange()" placeholder="0"/>
+          </div>
+          <div style="background:var(--primary-light);border-radius:12px;padding:14px;margin-bottom:14px;font-size:14px">
+            <span data-i18n="youGet">ستحصل على:</span>
+            <strong id="exResult">—</strong>
+            <span style="color:var(--muted);font-size:13px"> YER</span>
+          </div>
+          <button class="btn btn-primary btn-full" id="exBtn" data-i18n="doExchange">تنفيذ الصرف</button>
+          <div class="form-msg" id="exMsg"></div>
+        </section>
+        <section class="card">
+          <h2 data-i18n="depositReq">طلب إيداع</h2>
+          <div class="field">
+            <label data-i18n="currency">العملة</label>
+            <select id="depCur">
+              <option value="YER" data-i18n="opt_YER">🇾🇪 ريال يمني</option>
+              <option value="SAR" data-i18n="opt_SAR">🇸🇦 ريال سعودي</option>
+              <option value="USD" data-i18n="opt_USD">🇺🇸 دولار</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="amountLabel">المبلغ</label>
+            <input id="depAmount" type="number" min="1"/>
+          </div>
+          <div class="field">
+            <label data-i18n="purposeMsg">رسالة الغرض</label>
+            <textarea id="depMsgTxt" rows="3"
+              style="resize:vertical;width:100%;padding:11px 14px;border:1.5px solid var(--line);
+                     border-radius:11px;background:var(--bg);color:var(--text);
+                     font-size:14px;font-family:inherit"></textarea>
+          </div>
+          <button class="btn btn-outline btn-full" id="depBtn" data-i18n="sendDeposit">إرسال طلب الإيداع</button>
+          <div class="form-msg" id="depMsg2"></div>
+        </section>
+      </div>
+      <div class="rate-widget section">
+        <div style="font-weight:700;margin-bottom:10px" data-i18n="todayRate">سعر الصرف اليوم</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+          <div><div class="muted" style="font-size:12px">1 USD → YER</div><strong id="ex_USDYER">—</strong></div>
+          <div><div class="muted" style="font-size:12px">1 SAR → YER</div><strong id="ex_SARYER">—</strong></div>
+          <div><div class="muted" style="font-size:12px">1 USD → SAR</div><strong id="ex_USDSAR">—</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- المعاملات -->
+    <div class="page" id="page-transactions">
+      <section class="card">
+        <h2 data-i18n="transactions">المعاملات</h2>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th data-i18n="ref">المرجع</th>
+            <th data-i18n="from">من</th>
+            <th data-i18n="to">إلى</th>
+            <th data-i18n="txType">النوع</th>
+            <th data-i18n="amount">المبلغ</th>
+            <th data-i18n="noteCol">الملاحظة</th>
+            <th data-i18n="statusCol">الحالة</th>
+            <th data-i18n="date">التاريخ</th>
+          </tr></thead>
+          <tbody id="allTxBody"><tr><td colspan="8" class="muted" data-i18n="loading">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- الإعدادات -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <section class="card">
+          <h2 data-i18n="generalSettings">الإعدادات العامة</h2>
+          <div class="field">
+            <label data-i18n="themeLabel">المظهر</label>
+            <select id="setTheme">
+              <option value="light" data-i18n="themeLight">فاتح</option>
+              <option value="dark" data-i18n="themeDark">داكن</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="langLabel">اللغة</label>
+            <select id="setLang">
+              <option value="ar">عربي</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <button class="btn btn-outline btn-full" style="margin-top:8px" id="saveThemeBtn" data-i18n="saveSettings">💾 حفظ الإعدادات</button>
+          <div class="form-msg" id="settingsMsg"></div>
+        </section>
+        <section class="card" style="display:flex;flex-direction:column;gap:12px">
+          <h2 data-i18n="accountSettings">الحساب</h2>
+          <button class="btn btn-outline btn-full" id="openNameModal" data-i18n="changeName">✏️ تغيير الاسم</button>
+          <button class="btn btn-outline btn-full" id="openPassModal" data-i18n="changePass">🔑 تغيير كلمة المرور</button>
+          <div class="form-msg" id="passMsg"></div>
+        </section>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- مودال تسجيل الخروج -->
+<div class="modal-bg" id="logoutModal">
+  <div class="modal" style="text-align:center">
+    <h2>🚪</h2>
+    <p data-i18n="logoutConfirm">هل تريد مغادرة الحساب؟</p>
+    <div class="modal-btns">
+      <button class="btn btn-danger" id="confirmLogout" data-i18n="yes">نعم</button>
+      <button class="btn btn-outline" id="cancelLogout" data-i18n="no">لا</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تغيير الاسم -->
+<div class="modal-bg" id="nameModal">
+  <div class="modal">
+    <h2 data-i18n="changeName">✏️ تغيير الاسم</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field"><label data-i18n="firstName">الاسم الأول</label><input id="setFN" type="text"/></div>
+      <div class="field"><label data-i18n="fatherName">اسم الأب</label><input id="setFA" type="text"/></div>
+      <div class="field"><label data-i18n="grandName">اسم الجد</label><input id="setGR" type="text"/></div>
+      <div class="field"><label data-i18n="familyName">العائلة</label><input id="setFM" type="text"/></div>
+    </div>
+    <div class="form-msg" id="nameMsg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" id="saveNameBtn" data-i18n="save">حفظ</button>
+      <button class="btn btn-outline" id="cancelNameModal" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تأكيد تغيير الاسم -->
+<div class="modal-bg" id="nameConfirmModal">
+  <div class="modal confirm-modal">
+    <h2 data-i18n="confirmChange">✅ تأكيد التغيير</h2>
+    <p data-i18n="nameWillChange">سيتم تغيير اسمك إلى:</p>
+    <div class="name-preview" id="namePreview">—</div>
+    <p class="muted" style="font-size:13px" data-i18n="areYouSure">هل أنت متأكد؟</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" id="confirmNameBtn" data-i18n="confirm">تأكيد</button>
+      <button class="btn btn-outline" id="cancelNameConfirm" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تغيير كلمة المرور -->
+<div class="modal-bg" id="passModal">
+  <div class="modal">
+    <h2 data-i18n="changePass">🔑 تغيير كلمة المرور</h2>
+    <div class="field">
+      <label data-i18n="oldPass">كلمة المرور القديمة</label>
+      <div class="pwd-field-wrap">
+        <input id="oldPass" type="password" style="padding-left:40px"/>
+        <button type="button" class="pwd-toggle" onclick="togglePwd('oldPass',this)"></button>
+      </div>
+    </div>
+    <div class="field">
+      <label data-i18n="newPass">كلمة المرور الجديدة</label>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:5px" data-i18n="passHint">يجب: حرف كبير، حرف صغير، رمز ($@#)</div>
+      <div class="pwd-field-wrap">
+        <input id="newPass" type="password" style="padding-left:40px"/>
+        <button type="button" class="pwd-toggle" onclick="togglePwd('newPass',this)"></button>
+      </div>
+    </div>
+    <div class="field">
+      <label data-i18n="confirmPass">تأكيد كلمة المرور الجديدة</label>
+      <div class="pwd-field-wrap">
+        <input id="confPass" type="password" style="padding-left:40px"/>
+        <button type="button" class="pwd-toggle" onclick="togglePwd('confPass',this)"></button>
+      </div>
+    </div>
+    <div class="form-msg" id="passMsgModal"></div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" id="changePassBtn" data-i18n="change">تغيير</button>
+      <button class="btn btn-outline" id="cancelPassModal" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تأكيد تغيير كلمة المرور -->
+<div class="modal-bg" id="passConfirmModal">
+  <div class="modal confirm-modal">
+    <h2 data-i18n="confirmPassChange">🔑 تأكيد تغيير كلمة المرور</h2>
+    <p data-i18n="confirmPassMsg">هل أنت متأكد من تغيير كلمة المرور؟</p>
+    <p class="muted" style="font-size:13px" data-i18n="passChangeNote">ستحتاج لاستخدام كلمة المرور الجديدة في تسجيل الدخول القادم</p>
+    <div class="modal-btns">
+      <button class="btn btn-primary" id="confirmPassBtn" data-i18n="confirmChange2">تأكيد التغيير</button>
+      <button class="btn btn-outline" id="cancelPassConfirm" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال إضافة مستفيد -->
+<div class="modal-bg" id="benefModal">
+  <div class="modal">
+    <h2 data-i18n="addBenefTitle">➕ إضافة مستفيد</h2>
+    <div class="field"><label data-i18n="fullName">الاسم الكامل</label><input id="bnName" type="text"/></div>
+    <div class="field"><label data-i18n="accountNum">رقم الحساب</label><input id="bnAccount" type="text" placeholder="BB-..."/></div>
+    <div class="field">
+      <label data-i18n="currency">العملة</label>
+      <select id="bnCurrency">
+        <option value="YER" data-i18n="opt_YER">🇾🇪 ريال يمني</option>
+        <option value="SAR" data-i18n="opt_SAR">🇸🇦 ريال سعودي</option>
+        <option value="USD" data-i18n="opt_USD">🇺🇸 دولار</option>
+      </select>
+    </div>
+    <div class="field"><label data-i18n="nickname">اسم مختصر (اختياري)</label><input id="bnNick" type="text"/></div>
+    <div class="form-msg" id="benefMsg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" id="bnBtn" data-i18n="add">إضافة</button>
+      <button class="btn btn-outline" id="cancelBenefModal" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال تأكيد حذف المستفيد -->
+<div class="modal-bg" id="deleteBenefModal">
+  <div class="modal confirm-modal">
+    <div style="font-size:40px;margin-bottom:10px">🗑️</div>
+    <h2 data-i18n="deleteBenef">حذف المستفيد</h2>
+    <p data-i18n="deleteBenefConfirm">هل تريد حذف هذا المستفيد؟</p>
+    <div class="modal-btns">
+      <button class="btn btn-danger" id="confirmDeleteBenef" data-i18n="yesDelete">نعم، احذف</button>
+      <button class="btn btn-outline" id="cancelDeleteBenef" data-i18n="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="float-rate" id="floatRate">💱 جاري تحميل الأسعار...</div>
+
+<script>
+const API   = 'http://localhost:3000/api';
+const token = localStorage.getItem('token');
+
+if (!token) {
+  try {
+    window.location.href = './index.html';
+  } catch (err) {
+    console.warn('بيئة العرض لا تدعم التوجيه المباشر. يرجى تسجيل الدخول.');
+  }
+}
+
+const authHeaders = () => ({
+  'Content-Type': 'application/json',
+  Authorization: 'Bearer ' + token
+});
+
+// ══════════════ i18n ══════════════
+const i18n = {
+  ar: {
+    bankName:'بنك باهديله', home:'الرئيسية', transfer:'التحويل',
+    exchange:'المصارفة', transactions:'المعاملات', settings:'الإعدادات',
+    logout:'تسجيل الخروج', followUs:'تابعنا', pageSub:'إدارة حسابك من مكان واحد',
+    currentBalance:'الرصيد الحالي', todayRate:'سعر الصرف اليوم',
+    todayTx:'المعاملات اليوم', lastTx:'آخر المعاملات',
+    ref:'المرجع', from:'من', to:'إلى', txType:'النوع',
+    amount:'المبلغ', noteCol:'الملاحظة', statusCol:'الحالة', date:'التاريخ',
+    loading:'جاري التحميل...', notifications:'التنبيهات',
+    noNotif:'لا توجد تنبيهات',
+    transferCur:'عملة التحويل', benefAccount:'رقم حساب المستفيد',
+    benefName:'الاسم الرباعي للمستفيد', amountLabel:'المبلغ',
+    transferType:'نوع الحوالة', noteLabel:'ملاحظة (اختياري):',
+    sendTransfer:'إرسال التحويل', beneficiaries:'المستفيدون',
+    addBenef:'+ إضافة مستفيد', noBenef:'لا يوجد مستفيدون بعد',
+    fromCur:'العملة المراد صرفها', targetCur:'العملة الوجهة',
+    youGet:'ستحصل على:',
+    doExchange:'تنفيذ الصرف', depositReq:'طلب إيداع',
+    currency:'العملة', purposeMsg:'رسالة الغرض',
+    sendDeposit:'إرسال طلب الإيداع',
+    generalSettings:'الإعدادات العامة', themeLabel:'المظهر',
+    themeLight:'فاتح', themeDark:'داكن', langLabel:'اللغة',
+    saveSettings:'💾 حفظ الإعدادات', accountSettings:'الحساب',
+    changeName:'✏️ تغيير الاسم', changePass:'🔑 تغيير كلمة المرور',
+    logoutConfirm:'هل تريد مغادرة الحساب؟', yes:'نعم', no:'لا',
+    firstName:'الاسم الأول', fatherName:'اسم الأب',
+    grandName:'اسم الجد', familyName:'العائلة',
+    save:'حفظ', cancel:'إلغاء', confirm:'تأكيد',
+    confirmChange:'✅ تأكيد التغيير', nameWillChange:'سيتم تغيير اسمك إلى:',
+    areYouSure:'هل أنت متأكد؟',
+    oldPass:'كلمة المرور القديمة', newPass:'كلمة المرور الجديدة',
+    confirmPass:'تأكيد كلمة المرور الجديدة',
+    passHint:'يجب: حرف كبير، حرف صغير، رمز ($@#)',
+    change:'تغيير', confirmPassChange:'🔑 تأكيد تغيير كلمة المرور',
+    confirmPassMsg:'هل أنت متأكد من تغيير كلمة المرور؟',
+    passChangeNote:'ستحتاج لاستخدام كلمة المرور الجديدة في تسجيل الدخول القادم',
+    confirmChange2:'تأكيد التغيير',
+    addBenefTitle:'➕ إضافة مستفيد', fullName:'الاسم الكامل',
+    accountNum:'رقم الحساب', nickname:'اسم مختصر (اختياري)', add:'إضافة',
+    yer:'ريال يمني', sar:'ريال سعودي', usd:'دولار',
+    trType1:'مصاريف شخصية', trType2:'صفقة تجارية',
+    trType3:'مصاريف جامعة', trType4:'مصاريف عائلية',
+    opt_YER:'🇾🇪 ريال يمني', opt_SAR:'🇸🇦 ريال سعودي', opt_USD:'🇺🇸 دولار',
+    opt_USD_short:'🇺🇸 USD — دولار', opt_SAR_short:'🇸🇦 SAR — ريال سعودي',
+    deleteBenef:'حذف المستفيد', deleteBenefConfirm:'هل تريد حذف هذا المستفيد؟',
+    yesDelete:'نعم، احذف',
+    txCompleted:'مكتمل', txPending:'قيد التنفيذ', txFailed:'مرفوض',
+    notifTransfer:'تحويل وارد من',
+    notifAdminAdd:'تم إضافة مبلغ إلى حسابك من قبل الإدارة',
+    notifAdminDeduct:'تم خصم مبلغ من حسابك من قبل الإدارة',
+    notifDepositApproved:'تمت الموافقة على طلب إيداعك',
+    notifDepositRejected:'تم رفض طلب إيداعك',
+    notifDepositPending:'طلب إيداع قيد المراجعة',
+    errFillAll:'أدخل جميع البيانات المطلوبة',
+    errEnterAmount:'أدخل المبلغ', errValidAmount:'أدخل مبلغ صحيح',
+    errEnterNameAccount:'أدخل الاسم ورقم الحساب',
+    errEnterPasswords:'أدخل كلمات المرور',
+    errPassMismatch:'كلمتا المرور غير متطابقتين',
+    msgTransferOk:'✅ تم التحويل بنجاح — المرجع:',
+    msgExchangeOk:'✅ تم الصرف:',
+    msgDepositOk:'✅ تم إرسال طلب الإيداع للأدمن',
+    msgBenefAdded:'✅ تمت الإضافة',
+    msgSettingsSaved:'✅ تم الحفظ',
+    msgPassChanged:'✅ تم تغيير كلمة المرور بنجاح',
+    sending:'جارٍ الإرسال...', exchanging:'جارٍ الصرف...',
+    saving:'جارٍ الحفظ...', adding:'جارٍ الإضافة...', changing:'جارٍ التغيير...',
+    targetCurValue:'🇾🇪 YER — ريال يمني',
+    errFirstName:'الاسم الأول مطلوب',
+    errFirstNameAr:'الاسم الأول يجب أن يكون بالعربي فقط',
+    errFatherName:"اسم الأب مطلوب",
+    errFatherNameAr:"اسم الأب يجب أن يكون بالعربي فقط",
+    errFamilyName:'اسم العائلة مطلوب',
+    errFamilyNameAr:'اسم العائلة يجب أن يكون بالعربي فقط',
+    noTx:'لا توجد معاملات', noBenefList:'لا يوجد مستفيدون بعد',
+    loadingRates:'💱 Loading rates...'
+  },
+  en: {
+    bankName:'Bank Bahadilah', home:'Home', transfer:'Transfer',
+    exchange:'Exchange', transactions:'Transactions', settings:'Settings',
+    logout:'Logout', followUs:'Follow Us', pageSub:'Manage your account in one place',
+    currentBalance:'Current Balance', todayRate:"Today's Exchange Rate",
+    todayTx:"Today's Transactions", lastTx:'Recent Transactions',
+    ref:'Reference', from:'From', to:'To', txType:'Type',
+    amount:'Amount', noteCol:'Note', statusCol:'Status', date:'Date',
+    loading:'Loading...', notifications:'Notifications',
+    noNotif:'No notifications',
+    transferCur:'Transfer Currency', benefAccount:'Beneficiary Account Number',
+    benefName:'Beneficiary Full Name', amountLabel:'Amount',
+    transferType:'Transfer Type', noteLabel:'Note',
+    sendTransfer:'Send Transfer', beneficiaries:'Beneficiaries',
+    addBenef:'+ Add Beneficiary', noBenef:'No beneficiaries yet',
+    fromCur:'Currency to Exchange', targetCur:'Target Currency',
+    youGet:'You will receive:',
+    doExchange:'Execute Exchange', depositReq:'Deposit Request',
+    currency:'Currency', purposeMsg:'Purpose Message',
+    sendDeposit:'Send Deposit Request',
+    generalSettings:'General Settings', themeLabel:'Theme',
+    themeLight:'Light', themeDark:'Dark', langLabel:'Language',
+    saveSettings:'💾 Save Settings', accountSettings:'Account',
+    changeName:'✏️ Change Name', changePass:'🔑 Change Password',
+    logoutConfirm:'Do you want to leave your account?', yes:'Yes', no:'No',
+    firstName:'First Name', fatherName:"Father's Name",
+    grandName:"Grandfather's Name", familyName:'Family Name',
+    save:'Save', cancel:'Cancel', confirm:'Confirm',
+    confirmChange:'✅ Confirm Change', nameWillChange:'Your name will be changed to:',
+    areYouSure:'Are you sure?',
+    oldPass:'Old Password', newPass:'New Password',
+    confirmPass:'Confirm New Password',
+    passHint:'Must include: uppercase, lowercase & symbol ($@#)',
+    change:'Change', confirmPassChange:'🔑 Confirm Password Change',
+    confirmPassMsg:'Are you sure you want to change your password?',
+    passChangeNote:'You will need the new password for your next login',
+    confirmChange2:'Confirm Change',
+    addBenefTitle:'➕ Add Beneficiary', fullName:'Full Name',
+    accountNum:'Account Number', nickname:'Nickname (optional)', add:'Add',
+    yer:'Yemeni Rial', sar:'Saudi Riyal', usd:'US Dollar',
+    trType1:'Personal Expenses', trType2:'Business Deal',
+    trType3:'University Fees', trType4:'Family Expenses',
+    opt_YER:'🇾🇪 Yemeni Rial', opt_SAR:'🇸🇦 Saudi Riyal', opt_USD:'🇺🇸 US Dollar',
+    opt_USD_short:'🇺🇸 USD — Dollar', opt_SAR_short:'🇸🇦 SAR — Saudi Riyal',
+    deleteBenef:'Delete Beneficiary', deleteBenefConfirm:'Do you want to delete this beneficiary?',
+    yesDelete:'Yes, Delete',
+    txCompleted:'Completed', txPending:'Pending', txFailed:'Failed',
+    notifTransfer:'Incoming transfer from',
+    notifAdminAdd:'A balance was added to your account by admin',
+    notifAdminDeduct:'A balance was deducted from your account by admin',
+    notifDepositApproved:'Your deposit request has been approved',
+    notifDepositRejected:'Your deposit request has been rejected',
+    notifDepositPending:'Deposit request under review',
+    errFillAll:'Please fill all required fields',
+    errEnterAmount:'Enter amount', errValidAmount:'Enter a valid amount',
+    errEnterNameAccount:'Enter name and account number',
+    errEnterPasswords:'Enter passwords',
+    errPassMismatch:'Passwords do not match',
+    msgTransferOk:'✅ Transfer successful — Ref:',
+    msgExchangeOk:'✅ Exchanged:',
+    msgDepositOk:'✅ Deposit request sent to admin',
+    msgBenefAdded:'✅ Beneficiary added',
+    msgSettingsSaved:'✅ Saved',
+    msgPassChanged:'✅ Password changed successfully',
+    sending:'Sending...', exchanging:'Processing...',
+    saving:'Saving...', adding:'Adding...', changing:'Changing...',
+    targetCurValue:'🇾🇪 YER — Yemeni Rial',
+    errFirstName:'First name is required',
+    errFirstNameAr:'First name must be in Arabic',
+    errFatherName:"Father's name is required",
+    errFatherNameAr:"Father's name must be in Arabic",
+    errFamilyName:'Family name is required',
+    errFamilyNameAr:'Family name must be in Arabic',
+    noTx:'No transactions found', noBenefList:'No beneficiaries yet',
+    loadingRates:'💱 Loading rates...'
+  }
+};
+
+// ══════════════ HELPERS ══════════════
+const t = () => i18n[localStorage.getItem('lang') || 'ar'] || i18n.ar;
+
+function applyTheme(theme) {
+  localStorage.setItem('theme', theme);
+  document.body.classList.toggle('dark', theme === 'dark');
+}
+
+function applyLang(lang) {
+  localStorage.setItem('lang', lang);
+  const dict = i18n[lang] || i18n.ar;
+  document.documentElement.lang = lang;
+  
+  // 🌟 تثبيت اتجاه الصفحة ليكون دائماً من اليمين لليسار
+  document.documentElement.dir = 'rtl';
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.querySelectorAll('option[data-i18n]').forEach(opt => {
+    const key = opt.getAttribute('data-i18n');
+    if (dict[key] !== undefined) opt.textContent = dict[key];
+  });
+  const targetDisp = document.getElementById('targetCurDisplay');
+  if (targetDisp) targetDisp.value = dict.targetCurValue || '';
+}
+
+applyTheme(localStorage.getItem('theme') || 'light');
+applyLang(localStorage.getItem('lang') || 'ar');
+
+function setMsg(id, txt, ok = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = txt;
+  el.className = 'form-msg' + (ok ? ' ok' : '');
+}
+
+function handleError(e, msgId) {
+  const isNetworkErr = e.message.includes('Failed to fetch') || e.message.includes('NetworkError') || e.message.includes('Load failed');
+  const txt = isNetworkErr ? '❌ تعذر الاتصال بالخادم. يرجى التأكد من تشغيله.' : '❌ ' + e.message;
+  setMsg(msgId, txt);
+}
+
+function fmtAmount(a, c) {
+  const n = Number(a || 0);
+  if (c === 'USD') return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+  if (c === 'SAR') return n.toLocaleString('ar-YE') + ' ﷼';
+  return n.toLocaleString('ar-YE') + ' ر.ي';
+}
+
+// ══ Balance Widget ══
+function switchBalTab(cur) {
+  document.querySelectorAll('.bal-tab').forEach(tab =>
+    tab.classList.toggle('active', tab.dataset.cur === cur));
+  document.querySelectorAll('.bal-slide').forEach(s =>
+    s.classList.toggle('active', s.id === 'slide-' + cur));
+  document.querySelectorAll('.bal-dot').forEach(d =>
+    d.classList.toggle('active', d.dataset.cur === cur));
+}
+
+// 🌟 ترتيب العملات الافتراضي كما في DOM
+const curOrder = ['YER', 'SAR', 'USD'];
+
+// 🌟 دالة انتقال الأسهم الذكية
+function moveBalSlide(direction) {
+  const activeBtn = document.querySelector('.bal-tab.active');
+  let idx = curOrder.indexOf(activeBtn ? activeBtn.dataset.cur : 'YER');
+
+  // الواجهة دائماً RTL بفضل تثبيت direction = 'rtl'
+  if (direction === 'right') idx -= 1;
+  if (direction === 'left')  idx += 1;
+
+  // لضمان الدوران عند الوصول للنهاية
+  idx = (idx + curOrder.length) % curOrder.length; 
+  switchBalTab(curOrder[idx]);
+}
+
+function updateBalWidget(balArr, accountNumber) {
+  const acc = accountNumber || '—';
+  const yerBal = balArr.find(a => a.currency === 'YER');
+  const sarBal = balArr.find(a => a.currency === 'SAR');
+  const usdBal = balArr.find(a => a.currency === 'USD');
+  document.getElementById('wBalYER').textContent = fmtAmount(yerBal ? yerBal.balance : 0, 'YER');
+  document.getElementById('wBalSAR').textContent = fmtAmount(sarBal ? sarBal.balance : 0, 'SAR');
+  document.getElementById('wBalUSD').textContent = fmtAmount(usdBal ? usdBal.balance : 0, 'USD');
+  document.getElementById('wAccYER').textContent = '🏦 ' + acc;
+  document.getElementById('wAccSAR').textContent = '🏦 ' + acc;
+  document.getElementById('wAccUSD').textContent = '🏦 ' + acc;
+}
+
+async function safeJson(r) {
+  const text = await r.text();
+  try { return JSON.parse(text); }
+  catch (e) { console.error('رد غير صالح:', text.slice(0, 200)); return null; }
+}
+
+// 🌟 أيقونة إظهار وإخفاء كلمة المرور (مأخوذة من index.html) 🌟
+const EYE_OPEN   = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EYE_CLOSED = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M1 1l22 22"/></svg>`;
+
+function togglePwd(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.innerHTML = EYE_OPEN;
+  } else {
+    input.type = 'password';
+    btn.innerHTML = EYE_CLOSED;
+  }
+}
+
+document.querySelectorAll('.pwd-toggle').forEach(btn => {
+  btn.innerHTML = EYE_CLOSED;
+});
+
+
+// ══════════════ NAVIGATION ══════════════
+document.querySelectorAll('.nav-btn[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn[data-page]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-' + btn.dataset.page).classList.add('active');
+    const dict = t();
+    const pageKeys = { home:'home', transfer:'transfer', exchange:'exchange', transactions:'transactions', settings:'settings' };
+    document.getElementById('pageTitle').textContent = dict[pageKeys[btn.dataset.page]] || '';
+    if (btn.dataset.page === 'transactions') loadAllTx();
+    if (btn.dataset.page === 'transfer' || btn.dataset.page === 'exchange') loadBeneficiaries();
+    if (btn.dataset.page === 'settings') loadSettingsUI();
+  });
+});
+
+// ══════════════ LOGOUT ══════════════
+document.getElementById('logoutNavBtn').onclick  = () => document.getElementById('logoutModal').classList.add('open');
+document.getElementById('cancelLogout').onclick  = () => document.getElementById('logoutModal').classList.remove('open');
+document.getElementById('confirmLogout').onclick = () => { 
+  localStorage.removeItem('token'); 
+  try {
+    window.location.href = './index.html'; 
+  } catch (err) {
+    console.warn('بيئة العرض لا تدعم إعادة التوجيه.');
+    window.location.reload();
+  }
+};
+
+// ══════════════ NOTIFICATIONS ══════════════
+let notifData = [];
+
+function renderNotifications() {
+  const dict   = t();
+  const listEl = document.getElementById('notifList');
+  if (!notifData.length) {
+    listEl.innerHTML = '<div class="notif-item muted">' + dict.noNotif + '</div>';
+    return;
+  }
+  listEl.innerHTML = notifData.map(n => {
+    let icon, text;
+    if (n.ntype === 'transfer') {
+      icon = '💸'; text = dict.notifTransfer + ' ' + (n.sender_name || '—');
+    } else if (n.ntype === 'admin_balance' && n.status === 'credit') {
+      icon = '📥'; text = dict.notifAdminAdd;
+    } else if (n.ntype === 'admin_balance' && n.status === 'debit') {
+      icon = '📤'; text = dict.notifAdminDeduct;
+    } else if (n.status === 'approved') {
+      icon = '✅'; text = dict.notifDepositApproved;
+    } else if (n.status === 'rejected') {
+      icon = '❌'; text = dict.notifDepositRejected;
+    } else {
+      icon = '💳'; text = dict.notifDepositPending;
+    }
+    const unreadStyle = !n.is_read ? 'font-weight:700;background:var(--bg)' : '';
+    const borderColor = n.status === 'rejected' ? 'var(--danger)'
+                      : n.status === 'approved'  ? 'var(--success)'
+                      : 'var(--primary)';
+    return '<div class="notif-item" style="' + unreadStyle + ';border-right:3px solid ' + borderColor + '">'
+      + icon + ' ' + text + ' <strong>— ' + fmtAmount(n.amount, n.currency) + '</strong>'
+      + '<div class="muted" style="font-size:11px;margin-top:3px">'
+      + (n.created_at ? new Date(n.created_at).toLocaleString('ar-YE', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }) : '')
+      + '</div></div>';
+  }).join('');
+}
+
+function updateNotifBadge() {
+  const badge  = document.getElementById('notifBadge');
+  const unread = notifData.filter(n => !n.is_read).length;
+  badge.textContent   = unread;
+  badge.style.display = unread > 0 ? 'flex' : 'none';
+}
+
+document.getElementById('notifBtn').onclick = async (e) => {
+  e.stopPropagation();
+  const panel  = document.getElementById('notifPanel');
+  const isOpen = panel.classList.toggle('open');
+  if (!isOpen) return;
+  renderNotifications();
+  if (notifData.some(n => !n.is_read)) {
+    fetch(API + '/notifications/read', { method: 'PATCH', headers: authHeaders() }).catch(() => {});
+    notifData.forEach(n => n.is_read = true);
+    updateNotifBadge();
+  }
+};
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.notif-wrap'))
+    document.getElementById('notifPanel').classList.remove('open');
+});
+
+// ══════════════ TX ROW ══════════════
+function txRow(tx, myAccountNumbers) {
+  const dict      = t();
+  const cls       = tx.status === 'completed' ? 'ok' : tx.status === 'pending' ? 'pend' : 'bad';
+  const lbl       = tx.status === 'completed' ? dict.txCompleted
+                    : tx.status === 'pending'   ? dict.txPending
+                    : dict.txFailed;
+  const isSender  = myAccountNumbers.includes(tx.from_account) && !myAccountNumbers.includes(tx.to_account);
+  const isExchange = tx.tx_type === 'exchange';
+  
+  // إظهار "البنك" إذا كان مرسل الإيداع مجهولاً، حسب اللغة
+  let fromCell  = tx.from_name || tx.from_account;
+  if (!fromCell && tx.tx_type === 'deposit') {
+    fromCell = (localStorage.getItem('lang') === 'en') ? 'The Bank' : 'البنك';
+  } else if (!fromCell) {
+    fromCell = '—';
+  }
+
+  const toCell    = tx.to_name   || tx.to_account   || '—';
+  
+  // ترجمة نوع العملية
+  let typeTranslated = tx.tx_type || '—';
+  const isEn = localStorage.getItem('lang') === 'en';
+  if (tx.tx_type === 'deposit') typeTranslated = isEn ? 'Deposit' : 'إيداع';
+  if (tx.tx_type === 'transfer') typeTranslated = isEn ? 'Transfer' : 'تحويل';
+  if (tx.tx_type === 'exchange') typeTranslated = isEn ? 'Exchange' : 'مصارفة';
+
+  const isDark    = document.body.classList.contains('dark');
+  const amtStyle  = isExchange ? 'color:var(--primary)'
+                    : isSender ? 'color:var(--danger)'
+                    : 'color:' + (isDark ? '#1e7440' : 'var(--success)');
+  const amtSign   = isExchange ? '⇄ ' : isSender ? '− ' : '+ ';
+  
+  // 🌟 إخفاء الملاحظة في حالة المصارفة حتى لو كانت مسجلة قديماً في قاعدة البيانات
+  let finalNote = tx.note || '—';
+  if (tx.tx_type === 'exchange' || finalNote.includes('Exchange to YER')) {
+    finalNote = '—';
+  }
+  
+  return '<tr>'
+    + '<td style="font-size:11px">' + (tx.ref_number || ('TRX-' + tx.id)) + '</td>'
+    + '<td>' + fromCell + '</td>'
+    + '<td>' + toCell + '</td>'
+    + '<td>' + typeTranslated + '</td>'
+    + '<td style="' + amtStyle + ';font-weight:600">' + amtSign + fmtAmount(tx.amount, tx.currency) + '</td>'
+    + '<td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + finalNote + '">' + finalNote + '</td>'
+    + '<td><span class="tag tag-' + cls + '">' + lbl + '</span></td>'
+    + '<td style="font-size:11px">' + new Date(tx.created_at).toLocaleString(isEn ? 'en-US' : 'ar-SA', {
+      timeZone: 'UTC',
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }) + '</td>'
+    + '</tr>';
+}
+
+function fillTx(rows, id, myAccs) {
+  const dict = t();
+  myAccs = myAccs || [];
+  document.getElementById(id).innerHTML = rows.length
+    ? rows.map(r => txRow(r, myAccs)).join('')
+    : '<tr><td colspan="8" class="muted">' + dict.noTx + '</td></tr>';
+}
+
+// ══════════════ LOAD DATA ══════════════
+let myAccounts = [];
+let rates = {};
+
+async function loadData() {
+  try {
+    let meD, balD, ratesD, txD, notifD;
+    try {
+      const [meR, balR, ratesR, txR, notifR] = await Promise.all([
+        fetch(API + '/me',            { headers: authHeaders() }),
+        fetch(API + '/balance',       { headers: authHeaders() }),
+        fetch(API + '/rates'),
+        fetch(API + '/transactions',  { headers: authHeaders() }),
+        fetch(API + '/notifications', { headers: authHeaders() })
+      ]);
+      meD    = await safeJson(meR);
+      balD   = await safeJson(balR);
+      ratesD = await safeJson(ratesR);
+      txD    = await safeJson(txR);
+      notifD = await safeJson(notifR);
+    } catch (networkErr) {
+      console.warn('⚠️ تعذر الاتصال بالسيرفر. جاري عرض بيانات تجريبية للمعاينة...');
+      meD = { full_name: 'مستخدم تجريبي', account_number: 'BB-987654321' };
+      balD = [
+        { currency: 'YER', balance: 2500000, account_number: 'BB-987654321' },
+        { currency: 'SAR', balance: 12500, account_number: 'BB-123123123' },
+        { currency: 'USD', balance: 3450, account_number: 'BB-456456456' }
+      ];
+      ratesD = { USD: 1593.75, SAR: 425, YER: 1 };
+      txD = [
+        { id: 1, ref_number: 'DEP-999', from_name: 'البنك', to_name: 'مستخدم تجريبي', tx_type: 'deposit', amount: 500000, currency: 'YER', note: 'إيداع معتمد من الأدمن', status: 'completed', created_at: new Date().toISOString() },
+        { id: 2, ref_number: 'TRX-888', from_name: 'شركة تجارية', to_name: 'مستخدم تجريبي', tx_type: 'transfer', amount: 1500, currency: 'USD', note: 'ملاحظة طويلة جداً جداً للتأكد من أن التصميم يعمل بشكل ممتاز ولا يخرب الجدول', status: 'completed', created_at: new Date(Date.now() - 86400000).toISOString() }
+      ];
+      notifD = [
+        { notif_id: 1, ntype: 'deposit', amount: 500000, currency: 'YER', status: 'approved', is_read: false, created_at: new Date().toISOString() }
+      ];
+    }
+
+    if (meD) {
+      document.getElementById('sideUserName').textContent = meD.full_name || '—';
+      if (meD.account_number) document.getElementById('accNumPill').textContent = meD.account_number;
+    }
+
+    const balArr = Array.isArray(balD) ? balD : [];
+    myAccounts = balArr.map(a => a.account_number);
+    updateBalWidget(balArr, meD ? meD.account_number : null);
+
+    if (ratesD && typeof ratesD === 'object' && !Array.isArray(ratesD)) {
+      rates['USD_YER'] = ratesD.USD || 530;
+      rates['SAR_YER'] = ratesD.SAR || 141;
+      rates['USD_SAR'] = (ratesD.USD && ratesD.SAR) ? (ratesD.USD / ratesD.SAR).toFixed(2) : '—';
+      document.getElementById('rUSDYER').textContent   = rates['USD_YER'] + ' YER';
+      document.getElementById('rSARYER').textContent   = rates['SAR_YER'] + ' YER';
+      document.getElementById('rUSDSAR').textContent   = rates['USD_SAR'] + ' SAR';
+      document.getElementById('ex_USDYER').textContent = rates['USD_YER'];
+      document.getElementById('ex_SARYER').textContent = rates['SAR_YER'];
+      document.getElementById('ex_USDSAR').textContent = rates['USD_SAR'];
+      document.getElementById('floatRate').innerHTML =
+        '💱 1$ = ' + rates['USD_YER'] + ' ر.ي &nbsp;|&nbsp; 1﷼ = ' + rates['SAR_YER'] + ' ر.ي';
+    }
+
+    const txArr = Array.isArray(txD) ? txD : [];
+    const today = new Date().toDateString();
+    document.getElementById('todayTxCount').textContent =
+      txArr.filter(x => new Date(x.created_at).toDateString() === today).length;
+    fillTx(txArr.slice(0, 5), 'homeTxBody', myAccounts);
+
+    notifData = Array.isArray(notifD) ? notifD : [];
+    updateNotifBadge();
+    if (document.getElementById('notifPanel').classList.contains('open')) renderNotifications();
+
+  } catch (e) { console.error('loadData error:', e); }
+}
+
+// ══════════════ TRANSFER ══════════════
+document.getElementById('trBtn').onclick = async () => {
+  const dict     = t();
+  const to       = document.getElementById('trAccount').value.trim();
+  const name     = document.getElementById('trName').value.trim();
+  const amount   = Number(document.getElementById('trAmount').value);
+  const currency = document.getElementById('trCurrency').value;
+  const tx_type  = document.getElementById('trType').value;
+  const note     = document.getElementById('trNote').value.trim();
+  if (!to || !name || !amount) return setMsg('trMsg', dict.errFillAll);
+  const btn = document.getElementById('trBtn');
+  btn.disabled = true; btn.textContent = dict.sending;
+  try {
+    const res  = await fetch(API + '/transfer', { method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ to_account_number: to, full_name: name, amount, currency, tx_type, note }) });
+    const data = await safeJson(res);
+    if (!res.ok) throw new Error((data && data.error) || 'Error');
+    setMsg('trMsg', dict.msgTransferOk + ' ' + (data.ref_number || ''), true);
+    ['trAccount', 'trName', 'trAmount', 'trNote'].forEach(id => document.getElementById(id).value = '');
+    await loadData();
+  } catch (e) { handleError(e, 'trMsg'); }
+  finally { btn.disabled = false; btn.textContent = t().sendTransfer; }
+};
+
+// ══════════════ BENEFICIARIES ══════════════
+async function loadBeneficiaries() {
+  try {
+    const dict = t();
+    let data;
+    try {
+      const r    = await fetch(API + '/beneficiaries', { headers: authHeaders() });
+      data = await safeJson(r);
+    } catch (e) {
+      data = [{ benef_id: 1, account_number: 'BB-111222333', full_name: 'أحمد محمد', currency: 'SAR', nickname: 'أحمد' }];
+    }
+    const list = document.getElementById('benefList');
+    if (!Array.isArray(data) || !data.length) {
+      list.innerHTML = '<div class="muted" style="font-size:13px">' + dict.noBenefList + '</div>';
+      return;
+    }
+    list.innerHTML = data.map(b =>
+      '<div class="benef-item">'
+      + '<div style="cursor:pointer;flex:1" onclick="fillTransfer(\'' + b.account_number + '\',\'' + b.full_name + '\',\'' + b.currency + '\')">'
+      + '<strong>' + (b.nickname || b.full_name) + '</strong>'
+      + '<div class="muted" style="font-size:12px">' + b.account_number + ' · ' + b.currency + '</div>'
+      + '</div>'
+      + '<div style="display:flex;gap:6px">'
+      + '<span style="cursor:pointer;font-size:18px" onclick="fillTransfer(\'' + b.account_number + '\',\'' + b.full_name + '\',\'' + b.currency + '\')">↗️</span>'
+      + '<span style="cursor:pointer;font-size:16px;color:var(--danger)" onclick="confirmDeleteBenef(' + b.benef_id + ')">🗑️</span>'
+      + '</div></div>'
+    ).join('');
+  } catch (e) { console.error('beneficiaries error:', e); }
+}
+
+function fillTransfer(acc, name, cur) {
+  document.getElementById('trAccount').value  = acc;
+  document.getElementById('trName').value     = name;
+  document.getElementById('trCurrency').value = cur;
+  document.querySelector('[data-page="transfer"]').click();
+}
+
+let pendingDeleteBenefId = null;
+
+function confirmDeleteBenef(id) {
+  pendingDeleteBenefId = id;
+  document.getElementById('deleteBenefModal').classList.add('open');
+}
+
+document.getElementById('cancelDeleteBenef').onclick = () => {
+  document.getElementById('deleteBenefModal').classList.remove('open');
+  pendingDeleteBenefId = null;
+};
+
+document.getElementById('confirmDeleteBenef').onclick = async () => {
+  if (!pendingDeleteBenefId) return;
+  document.getElementById('deleteBenefModal').classList.remove('open');
+  try {
+    await fetch(API + '/beneficiaries/' + pendingDeleteBenefId, { method: 'DELETE', headers: authHeaders() });
+  } catch (e) {
+    console.warn('تم تجاهل خطأ الحذف نظراً لعدم توفر السيرفر');
+  }
+  pendingDeleteBenefId = null;
+  loadBeneficiaries();
+};
+
+document.getElementById('bnBtn').onclick = async () => {
+  const dict = t();
+  const body = {
+    full_name:      document.getElementById('bnName').value.trim(),
+    account_number: document.getElementById('bnAccount').value.trim(),
+    currency:       document.getElementById('bnCurrency').value,
+    nickname:       document.getElementById('bnNick').value.trim()
+  };
+  if (!body.full_name || !body.account_number) return setMsg('benefMsg', dict.errEnterNameAccount);
+  const btn = document.getElementById('bnBtn');
+  btn.disabled = true; btn.textContent = dict.adding;
+  try {
+    const res  = await fetch(API + '/beneficiaries', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
+    const data = await safeJson(res);
+    if (!res.ok) throw new Error((data && data.error) || 'Error');
+    setMsg('benefMsg', dict.msgBenefAdded, true);
+    ['bnName', 'bnAccount', 'bnNick'].forEach(id => document.getElementById(id).value = '');
+    setTimeout(() => { document.getElementById('benefModal').classList.remove('open'); setMsg('benefMsg', ''); }, 1000);
+    loadBeneficiaries();
+  } catch (e) { handleError(e, 'benefMsg'); }
+  finally { btn.disabled = false; btn.textContent = t().add; }
+};
+
+document.getElementById('openBenefModal').onclick   = () => document.getElementById('benefModal').classList.add('open');
+document.getElementById('cancelBenefModal').onclick = () => {
+  document.getElementById('benefModal').classList.remove('open');
+  ['bnName', 'bnAccount', 'bnNick'].forEach(id => document.getElementById(id).value = '');
+  setMsg('benefMsg', '');
+};
+
+// ══════════════ EXCHANGE ══════════════
+function calcExchange() {
+  const from = document.getElementById('exFrom').value;
+  const amt  = Number(document.getElementById('exAmount').value);
+  const rate = rates[from + '_YER'] || 0;
+  document.getElementById('exResult').textContent =
+    (amt && rate) ? (amt * rate).toLocaleString('ar-YE') : '—';
+}
+
+document.getElementById('exBtn').onclick = async () => {
+  const dict          = t();
+  const from_currency = document.getElementById('exFrom').value;
+  const amount        = Number(document.getElementById('exAmount').value);
+  if (!amount) return setMsg('exMsg', dict.errEnterAmount);
+  const btn = document.getElementById('exBtn');
+  btn.disabled = true; btn.textContent = dict.exchanging;
+  try {
+    const res  = await fetch(API + '/exchange', { method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ from_currency, amount }) });
+    const data = await safeJson(res);
+    if (!res.ok) throw new Error((data && data.error) || 'Error');
+    setMsg('exMsg', dict.msgExchangeOk + ' ' + Number(data.yer_amount).toLocaleString('ar-YE') + ' YER', true);
+    document.getElementById('exAmount').value = '';
+    document.getElementById('exResult').textContent = '—';
+    await loadData();
+  } catch (e) { handleError(e, 'exMsg'); }
+  finally { btn.disabled = false; btn.textContent = t().doExchange; }
+};
+
+// ══════════════ DEPOSIT REQUEST ══════════════
+document.getElementById('depBtn').onclick = async () => {
+  const dict     = t();
+  const currency = document.getElementById('depCur').value;
+  const amount   = Number(document.getElementById('depAmount').value);
+  const message  = document.getElementById('depMsgTxt').value.trim();
+  if (!amount || amount <= 0) return setMsg('depMsg2', dict.errValidAmount);
+  const btn = document.getElementById('depBtn');
+  btn.disabled = true; btn.textContent = dict.sending;
+  try {
+    const res  = await fetch(API + '/deposit-request', { method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ currency, amount, message }) });
+    const data = await safeJson(res);
+    if (!res.ok) throw new Error((data && data.error) || 'Error');
+    setMsg('depMsg2', dict.msgDepositOk, true);
+    document.getElementById('depAmount').value = '';
+    document.getElementById('depMsgTxt').value = '';
+  } catch (e) { handleError(e, 'depMsg2'); }
+  finally { btn.disabled = false; btn.textContent = t().sendDeposit; }
+};
+
+// ══════════════ ALL TRANSACTIONS ══════════════
+async function loadAllTx() {
+  try {
+    let data;
+    try {
+      const res  = await fetch(API + '/transactions', { headers: authHeaders() });
+      data = await safeJson(res);
+    } catch (e) {
+      data = [
+        { id: 1, ref_number: 'DEP-999', from_name: 'البنك', to_name: 'مستخدم تجريبي', tx_type: 'deposit', amount: 500000, currency: 'YER', note: 'إيداع معتمد من الأدمن', status: 'completed', created_at: new Date().toISOString() },
+        { id: 2, ref_number: 'TRX-888', from_name: 'شركة تجارية', to_name: 'مستخدم تجريبي', tx_type: 'transfer', amount: 1500, currency: 'USD', note: 'هذه ملاحظة طويلة لعرضها', status: 'completed', created_at: new Date(Date.now() - 86400000).toISOString() }
+      ];
+    }
+    fillTx(Array.isArray(data) ? data : [], 'allTxBody', myAccounts);
+  } catch (e) { console.error('loadAllTx error:', e); }
+}
+
+// ══════════════ SETTINGS ══════════════
+function loadSettingsUI() {
+  document.getElementById('setTheme').value = localStorage.getItem('theme') || 'light';
+  document.getElementById('setLang').value  = localStorage.getItem('lang')  || 'ar';
+}
+
+document.getElementById('saveThemeBtn').onclick = () => {
+  applyTheme(document.getElementById('setTheme').value);
+  applyLang(document.getElementById('setLang').value);
+  setMsg('settingsMsg', t().msgSettingsSaved, true);
+};
+
+// ══════════════ CHANGE NAME ══════════════
+let pendingNameData = null;
+
+document.getElementById('openNameModal').onclick = async () => {
+  try {
+    const res  = await fetch(API + '/me', { headers: authHeaders() });
+    const user = await safeJson(res);
+    if (user) {
+      document.getElementById('setFN').value = user.first_name  || '';
+      document.getElementById('setFA').value = user.father_name || '';
+      document.getElementById('setGR').value = user.grand_name  || '';
+      document.getElementById('setFM').value = user.family_name || '';
+    }
+  } catch (e) {}
+  setMsg('nameMsg', '');
+  document.getElementById('nameModal').classList.add('open');
+};
+
+document.getElementById('cancelNameModal').onclick = () => {
+  document.getElementById('nameModal').classList.remove('open');
+  setMsg('nameMsg', '');
+};
+
+document.getElementById('saveNameBtn').onclick = () => {
+  const dict = t();
+  const fn = document.getElementById('setFN').value.trim();
+  const fa = document.getElementById('setFA').value.trim();
+  const gr = document.getElementById('setGR').value.trim();
+  const fm = document.getElementById('setFM').value.trim();
+  const arabicOnly = /^[\u0600-\u06FF\s]+$/;
+  if (!fn) return setMsg('nameMsg', dict.errFirstName);
+  if (!arabicOnly.test(fn)) return setMsg('nameMsg', dict.errFirstNameAr);
+  if (!fa) return setMsg('nameMsg', dict.errFatherName);
+  if (!arabicOnly.test(fa)) return setMsg('nameMsg', dict.errFatherNameAr);
+  if (!fm) return setMsg('nameMsg', dict.errFamilyName);
+  if (!arabicOnly.test(fm)) return setMsg('nameMsg', dict.errFamilyNameAr);
+  const fullName = [fn, fa, gr, fm].filter(Boolean).join(' ');
+  pendingNameData = { first_name: fn, father_name: fa, grand_name: gr, family_name: fm };
+  document.getElementById('namePreview').textContent = fullName;
+  document.getElementById('nameModal').classList.remove('open');
+  document.getElementById('nameConfirmModal').classList.add('open');
+};
+
+document.getElementById('cancelNameConfirm').onclick = () => {
+  document.getElementById('nameConfirmModal').classList.remove('open');
+  document.getElementById('nameModal').classList.add('open');
+};
+
+document.getElementById('confirmNameBtn').onclick = async () => {
+  if (!pendingNameData) return;
+  const dict = t();
+  const btn  = document.getElementById('confirmNameBtn');
+  btn.disabled = true; btn.textContent = dict.saving;
+  try {
+    const res  = await fetch(API + '/me', { method: 'PATCH', headers: authHeaders(),
+      body: JSON.stringify(pendingNameData) });
+    const data = await safeJson(res);
+    if (!res.ok) throw new Error((data && data.error) || 'Error');
+    const fullName = [pendingNameData.first_name, pendingNameData.father_name,
+      pendingNameData.grand_name, pendingNameData.family_name].filter(Boolean).join(' ');
+    document.getElementById('sideUserName').textContent = fullName;
+    document.getElementById('nameConfirmModal').classList.remove('open');
+    pendingNameData = null;
+  } catch (e) {
+    document.getElementById('nameConfirmModal').classList.remove('open');
+    const isNet = e.message.includes('fetch') || e.message.includes('Network');
+    alert(isNet ? '❌ تعذر الاتصال بالخادم.' : '❌ ' + e.message);
+  } finally { btn.disabled = false; btn.textContent = t().confirm; }
+};
+
+const el = document.getElementById('wAccYER');
+
+el.addEventListener('copy', (e) => {
+  e.preventDefault();
+  const text = window.getSelection().toString().replace('🏦 ', '');
+  e.clipboardData.setData('text/plain', text);
+});
+
+// ══════════════ CHANGE PASSWORD ══════════════
+let pendingPassData = null;
+
+document.getElementById('openPassModal').onclick = () => {
+  ['oldPass', 'newPass', 'confPass'].forEach(id => document.getElementById(id).value = '');
+  setMsg('passMsgModal', '');
+  document.getElementById('passModal').classList.add('open');
+};
+
+document.getElementById('cancelPassModal').onclick = () => {
+  document.getElementById('passModal').classList.remove('open');
+  setMsg('passMsgModal', '');
+};
+
+document.getElementById('changePassBtn').onclick = () => {
+  const dict         = t();
+  const old_password = document.getElementById('oldPass').value;
+  const new_password = document.getElementById('newPass').value;
+  const conf         = document.getElementById('confPass').value;
+  if (!old_password || !new_password) return setMsg('passMsgModal', dict.errEnterPasswords);
+  if (new_password !== conf) return setMsg('passMsgModal', dict.errPassMismatch);
+  pendingPassData = { old_password, new_password };
+  document.getElementById('passModal').classList.remove('open');
+  document.getElementById('passConfirmModal').classList.add('open');
+};
+
+document.getElementById('cancelPassConfirm').onclick = () => {
+  document.getElementById('passConfirmModal').classList.remove('open');
+  document.getElementById('passModal').classList.add('open');
+};
+
+document.getElementById('confirmPassBtn').onclick = async () => {
+  if (!pendingPassData) return;
+  const dict = t();
+  const btn  = document.getElementById('confirmPassBtn');
+  btn.disabled = true; btn.textContent = dict.changing;
+  try {
+    const res  = await fetch(API + '/change-password', { method: 'POST', headers: authHeaders(),
+      body: JSON.stringify(pendingPassData) });
+    const data = await safeJson(res);
+    if (!res.ok) throw new Error((data && data.error) || 'Error');
+    document.getElementById('passConfirmModal').classList.remove('open');
+    ['oldPass', 'newPass', 'confPass'].forEach(id => document.getElementById(id).value = '');
+    setMsg('passMsg', dict.msgPassChanged, true);
+    pendingPassData = null;
+  } catch (e) {
+    document.getElementById('passConfirmModal').classList.remove('open');
+    document.getElementById('passModal').classList.add('open');
+    handleError(e, 'passMsgModal');
+  } finally { btn.disabled = false; btn.textContent = t().confirmChange2; }
+};
+
+// ══ تشغيل أولي ══
+loadData();
+</script>
+</body>
+</html>

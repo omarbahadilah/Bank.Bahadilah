@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>بنك باهديله | لوحة الأدمن</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .side-brand > div > div:first-child { color: #0d8c6f !important; }
+    .side-brand > div > div:last-child  { color: #c9a84c !important; font-weight: 600; }
+    .admin-stat{text-align:center;padding:18px}
+    .admin-stat .num{font-size:34px;font-weight:700;color:var(--primary);margin-top:6px}
+    .reject-form{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+    .reject-form input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:13px}
+    .rate-edit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+    .rate-edit-box{background:var(--bg);border-radius:14px;padding:16px;border:1px solid var(--line)}
+    .rate-edit-box label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+    .rate-edit-box input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:22px;font-weight:700;text-align:center}
+    .rate-edit-box input:focus{outline:none;border-color:var(--primary)}
+    .rate-edit-box.info{background:var(--primary-light,#e8f5f0);border-color:var(--primary)}
+    .rate-edit-box.info .info-val{font-size:22px;font-weight:700;color:var(--primary);text-align:center;padding:10px 0}
+    .bal-action-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+    .btn-add{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none}
+    .btn-add:hover{opacity:.88}
+    .btn-deduct{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;border:none}
+    .btn-deduct:hover{opacity:.88}
+    .search-filter-bar{
+      display:flex;gap:10px;flex-wrap:wrap;
+      align-items:center;margin-bottom:16px;
+      padding:14px 16px;
+      background:var(--bg);
+      border:1px solid var(--line);
+      border-radius:14px;
+    }
+    .search-filter-bar input[type="text"]{
+      flex:1;min-width:180px;
+      padding:10px 14px;
+      border:1.5px solid var(--line);
+      border-radius:10px;
+      background:var(--card);
+      color:var(--text);
+      font-size:14px;
+      outline:none;
+      transition:.2s;
+    }
+    .search-filter-bar input[type="text"]:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(13,140,111,.15);
+    }
+    .search-filter-bar select{
+      padding:10px 14px;
+      border:1.5px solid var(--line);
+      border-radius:10px;
+      background:var(--card);
+      color:var(--text);
+      font-size:14px;
+      outline:none;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .search-filter-bar select:focus{border-color:var(--primary)}
+    .search-results-count{font-size:13px;color:var(--muted);padding:4px 0;white-space:nowrap}
+    .highlight{background:rgba(13,140,111,.22);border-radius:3px;padding:0 2px}
+    tr.filtered-hide{display:none}
+
+    /* 🌟 تنسيقات السكرول العلوي 🌟 */
+    .top-scroll-container {
+      overflow-x: auto;
+      overflow-y: hidden;
+      height: 15px; /* ارتفاع صغير للسكرول */
+      margin-bottom: -15px; /* لسحبه للأسفل قليلاً ليكون فوق الجدول مباشرة */
+      position: relative;
+      z-index: 10;
+    }
+    .top-scroll-content {
+      height: 1px; /* محتوى وهمي لإنشاء السكرول */
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="side-brand">
+      <div class="side-logo">
+        <img src="logo.png" alt="logo"
+          onerror="this.parentElement.innerHTML='<div style=\'display:grid;place-items:center;height:100%;font-size:20px;font-weight:700;color:var(--primary)\'>ب</div>'"/>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:15px">بنك باهديله</div>
+        <div class="muted" style="font-size:12px">⚙️ الأدمن</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-page="users"><span class="icon">👥</span><span>جميع الحسابات</span></button>
+      <button class="nav-btn" data-page="tx"><span class="icon">📋</span><span>جميع المعاملات</span></button>
+      <button class="nav-btn" data-page="deposits"><span class="icon">💳</span><span>طلبات الإيداع</span></button>
+      <button class="nav-btn" data-page="rates"><span class="icon">💱</span><span>أسعار الصرف</span></button>
+      <button class="nav-btn" id="adminLogout" style="margin-top:auto;color:var(--danger)">
+        <span class="icon">🚪</span><span>تسجيل الخروج</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h1>⚙️ لوحة الأدمن</h1>
+      <div class="pill">بنك باهديله</div>
+    </div>
+
+    <!-- ══ OVERVIEW مخفية — تعمل في الخلفية فقط ══ -->
+    <div class="page" id="page-overview" style="display:none">
+      <div class="grid-3">
+        <div class="card admin-stat"><div class="muted">المستخدمون</div><div class="num" id="ovUsers">—</div></div>
+        <div class="card admin-stat"><div class="muted">المعاملات</div><div class="num" id="ovTx">—</div></div>
+        <div class="card admin-stat"><div class="muted">طلبات الإيداع المعلّقة</div><div class="num" id="ovPend">—</div></div>
+      </div>
+      <div class="grid-3 section">
+        <div class="card admin-stat"><div class="muted">إجمالي YER</div><div class="num" id="ovYER" style="font-size:22px">—</div></div>
+        <div class="card admin-stat"><div class="muted">إجمالي SAR</div><div class="num" id="ovSAR" style="font-size:22px">—</div></div>
+        <div class="card admin-stat"><div class="muted">إجمالي USD</div><div class="num" id="ovUSD" style="font-size:22px">—</div></div>
+      </div>
+    </div>
+
+    <!-- ══ USERS ══ -->
+    <div class="page active" id="page-users">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <h2 style="margin:0">جميع الحسابات</h2>
+          <button class="btn btn-outline btn-sm" onclick="loadUsers()">🔄 تحديث</button>
+        </div>
+        <div class="search-filter-bar">
+          <input type="text" id="userSearch"
+            placeholder="🔍 ابحث بالاسم، البريد، الجوال، رقم الحساب..."
+            oninput="filterUsers()"/>
+          <select id="filterBalance" onchange="filterUsers()">
+            <option value="">💰 كل الأرصدة</option>
+            <option value="has_yer">لديه YER</option>
+            <option value="has_sar">لديه SAR</option>
+            <option value="has_usd">لديه USD</option>
+            <option value="zero">رصيد صفري</option>
+          </select>
+          <select id="sortUsers" onchange="filterUsers()">
+            <option value="">🔃 الترتيب الافتراضي</option>
+            <option value="name_asc">الاسم أ-ي</option>
+            <option value="name_desc">الاسم ي-أ</option>
+            <option value="yer_desc">الأعلى YER</option>
+            <option value="sar_desc">الأعلى SAR</option>
+            <option value="usd_desc">الأعلى USD</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="clearUsersFilter()">✕ مسح</button>
+          <span class="search-results-count" id="usersCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th>#</th><th>الاسم الرباعي</th><th>البريد</th><th>الجوال</th>
+            <th>YER</th><th>SAR</th><th>USD</th><th>الإجراء</th>
+          </tr></thead>
+          <tbody id="usersTable"><tr><td colspan="8" class="muted">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="modal-bg" id="userDetailModal">
+        <div class="modal" style="max-width:520px;text-align:right">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h2 id="userDetailTitle">—</h2>
+            <button class="btn btn-outline btn-sm" onclick="closeBalModal()">✕</button>
+          </div>
+          <div id="userDetailContent"></div>
+          <div style="margin-top:16px">
+            <h3 style="margin-bottom:12px">تعديل الرصيد</h3>
+            <div class="grid-2" style="gap:10px;margin-bottom:10px">
+              <div class="field">
+                <label>العملة</label>
+                <select id="balCurrency">
+                  <option value="YER">YER — ريال يمني</option>
+                  <option value="SAR">SAR — ريال سعودي</option>
+                  <option value="USD">USD — دولار</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>المبلغ</label>
+                <input type="number" id="balAmount" placeholder="أدخل المبلغ" min="0"/>
+              </div>
+            </div>
+            <div class="bal-action-btns">
+              <button class="btn btn-add" id="addBalBtn">➕ إضافة مبلغ</button>
+              <button class="btn btn-deduct" id="deductBalBtn">➖ خصم مبلغ</button>
+            </div>
+            <div style="margin-top:10px">
+              <button class="btn btn-outline btn-full" onclick="closeBalModal()">إلغاء</button>
+            </div>
+            <div class="form-msg" id="balMsg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRANSACTIONS ══ -->
+    <div class="page" id="page-tx">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <h2 style="margin:0">جميع المعاملات</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline btn-sm" onclick="loadAllTx()">🔄 تحديث</button>
+            <button class="btn btn-sm"
+              style="background:#e53e3e;color:#fff;border:none"
+              onclick="confirmClearAllTx()">🗑️ حذف جميع السجلات</button>
+          </div>
+        </div>
+        <div class="search-filter-bar">
+          <input type="text" id="txSearch"
+            placeholder="🔍 ابحث بالمرجع، الاسم، رقم الحساب..."
+            oninput="filterTx()"/>
+          <select id="txFilterStatus" onchange="filterTx()">
+            <option value="">📌 كل الحالات</option>
+            <option value="completed">✅ مكتمل</option>
+            <option value="pending">⏳ قيد التنفيذ</option>
+            <option value="failed">❌ مرفوض</option>
+          </select>
+          <select id="txFilterCurrency" onchange="filterTx()">
+            <option value="">💱 كل العملات</option>
+            <option value="YER">🇾🇪 YER</option>
+            <option value="SAR">🇸🇦 SAR</option>
+            <option value="USD">🇺🇸 USD</option>
+          </select>
+          <select id="txFilterType" onchange="filterTx()">
+            <option value="">📂 كل الأنواع</option>
+            <option value="transfer">تحويل</option>
+            <option value="exchange">مصارفة</option>
+            <option value="deposit">إيداع</option>
+          </select>
+          <select id="txSort" onchange="filterTx()">
+            <option value="newest">🕐 الأحدث أولاً</option>
+            <option value="oldest">🕐 الأقدم أولاً</option>
+            <option value="amount_desc">💰 الأعلى مبلغاً</option>
+            <option value="amount_asc">💰 الأقل مبلغاً</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="clearTxFilter()">✕ مسح</button>
+          <span class="search-results-count" id="txCount"></span>
+        </div>
+
+        <!-- 🌟 حاوية السكرول العلوي 🌟 -->
+        <div class="top-scroll-container" id="txTopScroll" onscroll="syncScroll('txTopScroll', 'txTableWrap')">
+          <div class="top-scroll-content" id="txTopScrollContent"></div>
+        </div>
+
+        <div class="table-wrap" id="txTableWrap" onscroll="syncScroll('txTableWrap', 'txTopScroll')" style="padding-top: 15px;">
+          <table id="txTableElement"><thead><tr>
+            <th>المرجع</th><th>من</th><th>إلى</th><th>النوع</th>
+            <th>المبلغ</th><th>الملاحظة</th><th>الحالة</th><th>التاريخ</th><th>حذف</th>
+          </tr></thead>
+          <tbody id="allTxTable"><tr><td colspan="9" class="muted">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ══ DEPOSIT REQUESTS ══ -->
+    <div class="page" id="page-deposits">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h2>طلبات الإيداع</h2>
+          <button class="btn btn-outline btn-sm" onclick="loadDeposits()">🔄 تحديث</button>
+        </div>
+        <div id="depositList">جاري التحميل...</div>
+      </section>
+    </div>
+
+    <!-- ══ EXCHANGE RATES ══ -->
+    <div class="page" id="page-rates">
+      <section class="card">
+        <h2>💱 أسعار الصرف الحالية</h2>
+        <div class="grid-3" style="margin-bottom:24px">
+          <div class="card" style="padding:14px;text-align:center">
+            <div class="muted" style="font-size:12px">1 USD → <span id="rateLabelUSD">1593.75</span> YER</div>
+            <div style="font-size:28px;font-weight:700;color:var(--primary);margin:6px 0" id="rateUSD">—</div>
+          </div>
+          <div class="card" style="padding:14px;text-align:center">
+            <div class="muted" style="font-size:12px">1 SAR → <span id="rateLabelSAR">425</span> YER</div>
+            <div style="font-size:28px;font-weight:700;color:var(--primary);margin:6px 0" id="rateSAR">—</div>
+          </div>
+          <div class="card" style="padding:14px;text-align:center">
+            <div class="muted" style="font-size:12px">1 USD → <span id="rateLabelUSDSAR">3.75</span> SAR</div>
+            <div style="font-size:28px;font-weight:700;color:var(--primary);margin:6px 0" id="rateUSDSAR">—</div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:20px">
+          <h3 style="margin-bottom:4px">✏️ تعديل الأسعار يدوياً</h3>
+          <p class="muted" style="font-size:13px;margin-bottom:16px">
+            أدخل كم ريال يمني يساوي الدولار والريال السعودي — يُطبَّق فوراً على جميع العمليات
+          </p>
+          <div class="rate-edit-grid">
+            <div class="rate-edit-box">
+              <label>🇺🇸 1 USD = كم ريال يمني؟</label>
+              <input type="number" id="editUSD" placeholder="1593.75" min="1" step="1" oninput="previewDerivedRate()"/>
+              <div style="margin-top:8px;font-size:12px;color:var(--muted);text-align:center" id="prevUSD">—</div>
+            </div>
+            <div class="rate-edit-box">
+              <label>🇸🇦 1 SAR = كم ريال يمني؟</label>
+              <input type="number" id="editSAR" placeholder="425" min="1" step="1" oninput="previewDerivedRate()"/>
+              <div style="margin-top:8px;font-size:12px;color:var(--muted);text-align:center" id="prevSAR">—</div>
+            </div>
+          </div>
+          <div class="rate-edit-box info" style="margin-top:14px">
+            <label>📊 سعر مشتق تلقائياً (للعرض فقط)</label>
+            <div class="info-val" id="derivedRate">1 USD = — SAR</div>
+            <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px">
+              يُحسب تلقائياً من القيمتين أعلاه: USD ÷ SAR
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="saveRatesBtn">💾 حفظ الأسعار</button>
+            <button class="btn btn-outline" onclick="loadRates()">↺ إعادة تحميل</button>
+            <div class="form-msg" id="ratesMsg" style="margin:0"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<!-- Logout modal -->
+<div class="modal-bg" id="logoutModal">
+  <div class="modal" style="text-align:center">
+    <h2>🚪</h2>
+    <p>هل تريد مغادرة الحساب؟</p>
+    <div class="modal-btns">
+      <button class="btn btn-danger" id="confirmLogout">نعم</button>
+      <button class="btn btn-outline" id="cancelLogout">لا</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API   = 'http://localhost:3000/api';
+const token = localStorage.getItem('token');
+
+// 🌟 دالة للتوجيه الآمن وتجنب أخطاء Location في بيئات الـ iFrame 🌟
+function safeRedirect(url) {
+  try {
+    window.location.href = url;
+  } catch (err) {
+    console.warn('بيئة العرض لا تدعم إعادة التوجيه. יرجى تسجيل الدخول.');
+  }
+}
+
+if (!token) {
+  safeRedirect('./index.html');
+} else {
+  try {
+    const p = JSON.parse(atob(token.split('.')[1]));
+    if (p.role !== 'admin') safeRedirect('./dashboard.html');
+  } catch(e) { 
+    safeRedirect('./index.html'); 
+  }
+}
+
+const headers = () => ({'Content-Type':'application/json', Authorization:'Bearer '+token});
+
+function setMsg(id, txt, ok=false){
+  const el = document.getElementById(id);
+  if (el){ el.textContent=txt; el.className='form-msg'+(ok?' ok':''); }
+}
+
+// ══ Navigation
+document.querySelectorAll('.nav-btn[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');});
+    btn.classList.add('active');
+    const pg = document.getElementById('page-'+btn.dataset.page);
+    if (pg) { pg.style.display=''; pg.classList.add('active'); }
+    if (btn.dataset.page==='users')    loadUsers();
+    if (btn.dataset.page==='tx')       loadAllTx();
+    if (btn.dataset.page==='deposits') loadDeposits();
+    if (btn.dataset.page==='rates')    loadRates();
+  });
+});
+
+// ══ Logout
+document.getElementById('adminLogout').onclick  = () => document.getElementById('logoutModal').classList.add('open');
+document.getElementById('cancelLogout').onclick  = () => document.getElementById('logoutModal').classList.remove('open');
+document.getElementById('confirmLogout').onclick = () => { 
+  localStorage.removeItem('token'); 
+  safeRedirect('./index.html');
+};
+
+// ══════════════ RATES ══════════════
+function previewDerivedRate() {
+  const usd = Number(document.getElementById('editUSD').value);
+  const sar  = Number(document.getElementById('editSAR').value);
+  if (usd > 0) document.getElementById('prevUSD').textContent = `← 1000 YER = ${(1000/usd).toFixed(3)} USD`;
+  if (sar > 0) document.getElementById('prevSAR').textContent = `← 1000 YER = ${(1000/sar).toFixed(3)} SAR`;
+  if (usd > 0 && sar > 0)
+    document.getElementById('derivedRate').textContent = `1 USD = ${(usd/sar).toFixed(3)} SAR`;
+}
+
+async function loadRates() {
+  try {
+    const res  = await fetch(API+'/rates');
+    const data = await res.json();
+    const usd  = Number(data.USD || 1593.75);
+    const sar  = Number(data.SAR || 425);
+    
+    document.getElementById('rateLabelUSD').textContent = usd;
+    document.getElementById('rateLabelSAR').textContent = sar;
+    document.getElementById('rateLabelUSDSAR').textContent = (usd/sar).toFixed(3);
+    
+    document.getElementById('rateUSD').textContent    = usd.toLocaleString('ar-YE') + ' ر.ي';
+    document.getElementById('rateSAR').textContent    = sar.toLocaleString('ar-YE') + ' ر.ي';
+    document.getElementById('rateUSDSAR').textContent = (usd/sar).toFixed(3) + ' ﷼';
+    document.getElementById('editUSD').value = usd;
+    document.getElementById('editSAR').value = sar;
+    previewDerivedRate();
+  } catch(e) { console.error('loadRates error:', e); }
+}
+
+document.getElementById('saveRatesBtn').onclick = async () => {
+  const USD = Number(document.getElementById('editUSD').value);
+  const SAR = Number(document.getElementById('editSAR').value);
+  if (!USD || USD < 1) return setMsg('ratesMsg', '❌ أدخل سعر USD صحيح (أكبر من صفر)');
+  if (!SAR || SAR < 1) return setMsg('ratesMsg', '❌ أدخل سعر SAR صحيح (أكبر من صفر)');
+  const btn = document.getElementById('saveRatesBtn');
+  btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
+  try {
+    const res  = await fetch(API+'/admin/rates', {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ USD, SAR, YER: 1 })
+    });
+    const data = await res.json();
+    if (res.ok) { setMsg('ratesMsg', '✅ تم حفظ الأسعار بنجاح', true); loadRates(); }
+    else setMsg('ratesMsg', '❌ ' + (data.error || 'حدث خطأ'));
+  } catch(e) { setMsg('ratesMsg', '❌ تعذّر الاتصال بالسيرفر'); }
+  finally { btn.disabled = false; btn.textContent = '💾 حفظ الأسعار'; }
+};
+
+// ══════════════ OVERVIEW — يعمل في الخلفية فقط ══════════════
+async function loadOverview() {
+  try {
+    const [uR, tR, dR] = await Promise.all([
+      fetch(API+'/admin/users',            {headers:headers()}),
+      fetch(API+'/admin/transactions',     {headers:headers()}),
+      fetch(API+'/admin/deposit-requests', {headers:headers()})
+    ]);
+    if (!uR.ok || !tR.ok || !dR.ok) throw new Error('server_error');
+    const users = await uR.json();
+    const txs   = await tR.json();
+    const deps  = await dR.json();
+    const usersArr = Array.isArray(users) ? users : [];
+    const txArr    = Array.isArray(txs)   ? txs   : [];
+    const depsArr  = Array.isArray(deps)  ? deps  : [];
+    document.getElementById('ovUsers').textContent = usersArr.length;
+    document.getElementById('ovTx').textContent    = txArr.length;
+    document.getElementById('ovPend').textContent  = depsArr.filter(d=>d.status==='pending').length;
+    document.getElementById('ovYER').textContent   = usersArr.reduce((s,u)=>s+Number(u.balance_YER||0),0).toLocaleString('ar-YE') + ' ر.ي';
+    document.getElementById('ovSAR').textContent   = usersArr.reduce((s,u)=>s+Number(u.balance_SAR||0),0).toLocaleString('ar-YE') + ' ﷼';
+    document.getElementById('ovUSD').textContent   = usersArr.reduce((s,u)=>s+Number(u.balance_USD||0),0).toLocaleString('en-US') + ' $';
+  } catch(e) { console.error('overview error:', e); }
+}
+
+// ══════════════ TRANSACTIONS + SEARCH ══════════════
+let allTxData = [];
+
+// 🌟 دالة مزامنة شريطي التمرير (العلوي والسفلي)
+let isSyncingLeftScroll = false;
+let isSyncingRightScroll = false;
+function syncScroll(sourceId, targetId) {
+  const source = document.getElementById(sourceId);
+  const target = document.getElementById(targetId);
+  
+  if (sourceId === 'txTopScroll' && !isSyncingRightScroll) {
+    isSyncingLeftScroll = true;
+    target.scrollLeft = source.scrollLeft; // 🌟 تعديل: تطبيق تمرير المصدر على الهدف بشكل صحيح
+    setTimeout(() => isSyncingLeftScroll = false, 30);
+  } else if (sourceId === 'txTableWrap' && !isSyncingLeftScroll) {
+    isSyncingRightScroll = true;
+    target.scrollLeft = source.scrollLeft; // 🌟 تعديل: تطبيق تمرير المصدر على الهدف بشكل صحيح
+    setTimeout(() => isSyncingRightScroll = false, 30);
+  }
+}
+
+// 🌟 دالة تحديث عرض السكرول العلوي
+function updateTopScrollWidth() {
+  const tableWrap = document.getElementById('txTableWrap');
+  const scrollContent = document.getElementById('txTopScrollContent');
+  if (tableWrap && scrollContent) {
+    scrollContent.style.width = tableWrap.scrollWidth + 'px'; // 🌟 تعديل: استخدام scrollWidth بدلاً من offsetWidth لدقة متناهية
+  }
+}
+
+async function loadAllTx() {
+  try {
+    const res  = await fetch(API+'/admin/transactions',{headers:headers()});
+    if (!res.ok) throw new Error('server_error');
+    const rows = await res.json();
+    allTxData  = Array.isArray(rows) ? rows : [];
+    clearTxFilter();
+  } catch(e) {
+    console.error('loadAllTx error:',e);
+    document.getElementById('allTxTable').innerHTML =
+      `<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">❌ تعذّر تحميل المعاملات</td></tr>`;
+  }
+}
+
+function filterTx() {
+  const query    = document.getElementById('txSearch').value.trim().toLowerCase();
+  const status   = document.getElementById('txFilterStatus').value;
+  const currency = document.getElementById('txFilterCurrency').value;
+  const type     = document.getElementById('txFilterType').value;
+  const sort     = document.getElementById('txSort').value;
+
+  let filtered = allTxData.filter(t => {
+    const searchIn = [
+      t.ref_number, t.from_name, t.from_account,
+      t.to_name, t.to_account, t.tx_type, t.note
+    ].map(v=>(v||'').toLowerCase()).join(' ');
+    const matchText     = !query    || searchIn.includes(query);
+    const matchStatus   = !status   || t.status   === status;
+    const matchCurrency = !currency || t.currency === currency;
+    const matchType     = !type     || (t.tx_type||'').toLowerCase().includes(type);
+    return matchText && matchStatus && matchCurrency && matchType;
+  });
+
+  if (sort === 'newest')      filtered.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if (sort === 'oldest')      filtered.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  if (sort === 'amount_desc') filtered.sort((a,b)=>Number(b.amount)-Number(a.amount));
+  if (sort === 'amount_asc')  filtered.sort((a,b)=>Number(a.amount)-Number(b.amount));
+
+  const countEl = document.getElementById('txCount');
+  countEl.textContent = (query||status||currency||type)
+    ? `${filtered.length} من ${allTxData.length} معاملة`
+    : `${allTxData.length} معاملة`;
+
+  const tbody = document.getElementById('allTxTable');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">🔍 لا توجد نتائج مطابقة</td></tr>`;
+    updateTopScrollWidth();
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(t => {
+    const cls = t.status==='completed'?'ok':t.status==='pending'?'pend':'bad';
+    const lbl = t.status==='completed'?'مكتمل':t.status==='pending'?'قيد التنفيذ':'مرفوض';
+    
+    // الترجمة للمُرسل للبنك
+    let fromCell = t.from_name || t.from_account;
+    if (!fromCell && t.tx_type === 'deposit') fromCell = 'البنك';
+    else if (!fromCell) fromCell = '—';
+
+    // ترجمة نوع العملية
+    let typeTranslated = t.tx_type || '—';
+    if (t.tx_type === 'deposit') typeTranslated = 'إيداع';
+    if (t.tx_type === 'transfer') typeTranslated = 'تحويل';
+    if (t.tx_type === 'exchange') typeTranslated = 'مصارفة';
+
+    const amountFmt = t.currency === 'USD'
+      ? Number(t.amount).toLocaleString('en-US')
+      : Number(t.amount).toLocaleString('ar-YE');
+      
+    // 🌟 إخفاء الملاحظة في حالة المصارفة لتجنب النصوص العشوائية القديمة
+    let finalNote = t.note || '—';
+    if (t.tx_type === 'exchange' || finalNote.includes('Exchange to YER')) {
+      finalNote = '—';
+    }
+      
+    return `<tr>
+      <td style="font-size:12px">${t.ref_number||('TRX-'+t.id)}</td>
+      <td>${fromCell}</td>
+      <td>${t.to_name||t.to_account||'—'}</td>
+      <td>${typeTranslated}</td>
+      <td>${amountFmt} ${t.currency||''}</td>
+      <td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${finalNote}">${finalNote}</td>
+      <td><span class="tag tag-${cls}">${lbl}</span></td>
+      <td style="font-size:12px">${new Date(t.created_at).toLocaleString('ar-SA', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })}</td>
+      <td>
+        <button class="btn btn-sm"
+          style="background:#e53e3e;color:#fff;border:none;padding:6px 10px"
+          onclick="deleteSingleTx(${t.id},'${(t.ref_number||('TRX-'+t.id)).replace(/'/g,"\\'")}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // تحديث عرض السكرول العلوي بعد تحميل البيانات
+  setTimeout(updateTopScrollWidth, 100);
+}
+
+function clearTxFilter() {
+  document.getElementById('txSearch').value         = '';
+  document.getElementById('txFilterStatus').value   = '';
+  document.getElementById('txFilterCurrency').value = '';
+  document.getElementById('txFilterType').value     = '';
+  document.getElementById('txSort').value           = 'newest';
+  filterTx();
+}
+
+// تحديث عرض السكرول العلوي عند تغيير حجم النافذة
+window.addEventListener('resize', updateTopScrollWidth);
+
+async function deleteSingleTx(id, ref) {
+  const confirmed = await showConfirmModal(
+    '🗑️ حذف المعاملة',
+    `هل تريد حذف المعاملة <strong>${ref}</strong> نهائياً؟`,
+    'نعم، احذف', 'تراجع', true
+  );
+  if (!confirmed) return;
+  try {
+    const res  = await fetch(API+'/admin/transactions/'+id, {method:'DELETE', headers:headers()});
+    const data = await res.json();
+    if (res.ok) {
+      allTxData = allTxData.filter(t => t.id !== id);
+      filterTx();
+      loadOverview();
+      showToast('✅ تم حذف المعاملة');
+    } else {
+      showToast('❌ '+(data.error||'فشل الحذف'), true);
+    }
+  } catch(e){ showToast('❌ تعذّر الاتصال بالسيرفر', true); }
+}
+
+async function confirmClearAllTx() {
+  const confirmed = await showConfirmModal(
+    '⚠️ حذف جميع السجلات',
+    'سيتم حذف <strong>جميع</strong> سجلات المعاملات نهائياً.<br>' +
+    '<span style="color:#e53e3e">هذا الإجراء لا يمكن التراجع عنه!</span>',
+    'نعم، احذف الكل', 'تراجع', true
+  );
+  if (!confirmed) return;
+  try {
+    const res  = await fetch(API+'/admin/transactions', {method:'DELETE', headers:headers()});
+    const data = await res.json();
+    if (res.ok) {
+      allTxData = [];
+      filterTx();
+      loadOverview();
+      showToast('✅ تم حذف جميع سجلات المعاملات');
+    } else {
+      showToast('❌ '+(data.error||'فشل الحذف'), true);
+    }
+  } catch(e){ showToast('❌ تعذّر الاتصال بالسيرفر', true); }
+}
+
+// ══════════════ USERS + SEARCH ══════════════
+let allUsersData = [];
+let currentUserId = null;
+
+async function loadUsers() {
+  try {
+    const res  = await fetch(API+'/admin/users',{headers:headers()});
+    if (!res.ok) throw new Error('server_error');
+    const rows = await res.json();
+    allUsersData = Array.isArray(rows) ? rows : [];
+    clearUsersFilter();
+  } catch(e) {
+    console.error('loadUsers error:',e);
+    document.getElementById('usersTable').innerHTML =
+      `<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">❌ تعذّر تحميل الحسابات</td></tr>`;
+  }
+}
+
+function highlightText(text, query) {
+  if (!query) return text;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return String(text).replace(new RegExp(escaped, 'gi'),
+    m => `<span class="highlight">${m}</span>`);
+}
+
+function filterUsers() {
+  const query   = document.getElementById('userSearch').value.trim().toLowerCase();
+  const balance = document.getElementById('filterBalance').value;
+  const sort    = document.getElementById('sortUsers').value;
+
+  let filtered = allUsersData.filter(u => {
+    const searchIn = [u.full_name, u.email, u.phone, u.account_number]
+      .map(v => (v||'').toLowerCase()).join(' ');
+    const matchText = !query || searchIn.includes(query);
+    let matchBalance = true;
+    if (balance === 'has_yer') matchBalance = Number(u.balance_YER||0) > 0;
+    if (balance === 'has_sar') matchBalance = Number(u.balance_SAR||0) > 0;
+    if (balance === 'has_usd') matchBalance = Number(u.balance_USD||0) > 0;
+    if (balance === 'zero')    matchBalance =
+      Number(u.balance_YER||0) === 0 &&
+      Number(u.balance_SAR||0) === 0 &&
+      Number(u.balance_USD||0) === 0;
+    return matchText && matchBalance;
+  });
+
+  if (sort === 'name_asc')  filtered.sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'','ar'));
+  if (sort === 'name_desc') filtered.sort((a,b)=>(b.full_name||'').localeCompare(a.full_name||'','ar'));
+  if (sort === 'yer_desc')  filtered.sort((a,b)=>Number(b.balance_YER||0)-Number(a.balance_YER||0));
+  if (sort === 'sar_desc')  filtered.sort((a,b)=>Number(b.balance_SAR||0)-Number(a.balance_SAR||0));
+  if (sort === 'usd_desc')  filtered.sort((a,b)=>Number(b.balance_USD||0)-Number(a.balance_USD||0));
+
+  const countEl = document.getElementById('usersCount');
+  countEl.textContent = (query||balance||sort)
+    ? `${filtered.length} من ${allUsersData.length} حساب`
+    : `${allUsersData.length} حساب`;
+
+  const tbody = document.getElementById('usersTable');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">🔍 لا توجد نتائج مطابقة</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((u, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${highlightText(u.full_name||'—', query)}</strong></td>
+      <td style="font-size:12px">${highlightText(u.email||'—', query)}</td>
+      <td style="font-size:12px">${highlightText(u.phone||'—', query)}</td>
+      <td>${Number(u.balance_YER||0).toLocaleString('ar-YE')}</td>
+      <td>${Number(u.balance_SAR||0).toLocaleString('ar-YE')}</td>
+      <td>${Number(u.balance_USD||0).toLocaleString('en-US')}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm"
+          onclick="openUserModal(${u.user_id},'${(u.full_name||'').replace(/'/g,"\\'")}')">✏️ تعديل</button>
+        <button class="btn btn-sm"
+          style="background:#e53e3e;color:#fff;border:none"
+          onclick="deleteUser(${u.user_id},'${(u.full_name||'').replace(/'/g,"\\'")}')">🗑️ حذف</button>
+      </td>
+    </tr>`).join('');
+}
+
+function clearUsersFilter() {
+  document.getElementById('userSearch').value    = '';
+  document.getElementById('filterBalance').value = '';
+  document.getElementById('sortUsers').value     = '';
+  filterUsers();
+}
+
+function openUserModal(uid, name) {
+  currentUserId = uid;
+  document.getElementById('userDetailTitle').textContent = '✏️ ' + name;
+  document.getElementById('userDetailContent').innerHTML =
+    `<div class="muted" style="font-size:13px;margin-bottom:8px">المستخدم رقم: ${uid}</div>`;
+  document.getElementById('balAmount').value   = '';
+  document.getElementById('balCurrency').value = 'YER';
+  setMsg('balMsg','');
+  document.getElementById('userDetailModal').classList.add('open');
+}
+
+function closeBalModal() {
+  document.getElementById('userDetailModal').classList.remove('open');
+  currentUserId = null;
+  document.getElementById('balAmount').value = '';
+  setMsg('balMsg','');
+}
+
+async function updateBalance(type) {
+  if (!currentUserId) return;
+  const rawAmount   = Number(document.getElementById('balAmount').value);
+  const currency    = document.getElementById('balCurrency').value;
+  if (!rawAmount || rawAmount <= 0) return setMsg('balMsg','❌ أدخل مبلغاً صحيحاً أكبر من الصفر');
+  const amount      = type === 'add' ? rawAmount : -rawAmount;
+  const actionLabel = type === 'add' ? 'إضافة' : 'خصم';
+  const btn = type === 'add'
+    ? document.getElementById('addBalBtn')
+    : document.getElementById('deductBalBtn');
+  btn.disabled = true; btn.textContent = 'جارٍ...';
+  try {
+    const res = await fetch(API+'/admin/users/'+currentUserId+'/balance',{
+      method: 'PATCH', headers: headers(),
+      body: JSON.stringify({ amount, currency, notify: true, action: actionLabel })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      closeBalModal();
+      loadUsers();
+      loadOverview();
+      const amtFmt = currency === 'USD'
+        ? rawAmount.toLocaleString('en-US')
+        : rawAmount.toLocaleString('ar-YE');
+      showToast(`✅ تم ${actionLabel} ${amtFmt} ${currency} وإرسال إشعار للعميل`);
+    } else {
+      setMsg('balMsg','❌ '+(data.error||'حدث خطأ'));
+    }
+  } catch(e){ setMsg('balMsg','❌ تعذّر الاتصال بالسيرفر'); }
+  finally {
+    btn.disabled    = false;
+    btn.textContent = type === 'add' ? '➕ إضافة مبلغ' : '➖ خصم مبلغ';
+  }
+}
+
+document.getElementById('addBalBtn').onclick    = () => updateBalance('add');
+document.getElementById('deductBalBtn').onclick = () => updateBalance('deduct');
+
+// ══ Deposit Requests
+async function loadDeposits() {
+  const list = document.getElementById('depositList');
+  list.innerHTML = '<div class="muted">جاري التحميل...</div>';
+  try {
+    const res  = await fetch(API+'/admin/deposit-requests',{headers:headers()});
+    if (!res.ok) throw new Error('server_error');
+    const rows = await res.json();
+    if (!Array.isArray(rows)||!rows.length){
+      list.innerHTML='<div class="muted">لا توجد طلبات إيداع</div>';
+      return;
+    }
+    list.innerHTML = rows.map(d=>{
+      const cls = d.status==='approved'?'ok':d.status==='rejected'?'bad':'pend';
+      const lbl = d.status==='approved'?'✅ موافق عليه':d.status==='rejected'?'❌ مرفوض':'⏳ معلّق';
+      const amtFmt = d.currency === 'USD'
+        ? Number(d.amount).toLocaleString('en-US')
+        : Number(d.amount).toLocaleString('ar-YE');
+      return `
+      <div style="border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <strong>${d.full_name||'—'}</strong>
+            <span class="muted" style="margin-right:6px;font-size:13px">${d.email||''}</span>
+            <div class="muted" style="font-size:12px;margin-top:3px">📅 ${new Date(d.created_at).toLocaleString('ar-SA', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })}</div>
+          </div>
+          <div style="text-align:left">
+            <div style="font-size:22px;font-weight:700;color:var(--primary)">${amtFmt} ${d.currency||''}</div>
+            <span class="tag tag-${cls}">${lbl}</span>
+          </div>
+        </div>
+        ${d.message?`<div style="margin-top:8px;padding:10px;background:var(--bg);border-radius:10px;font-size:13px">💬 ${d.message}</div>`:''}
+        ${d.status==='pending'?`
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-primary btn-sm"
+              onclick="approveDeposit(${d.id},${d.amount},'${d.currency}')">
+              ✅ موافقة — إضافة ${amtFmt} ${d.currency}
+            </button>
+            <div class="reject-form">
+              <input type="text" placeholder="سبب الرفض (اختياري)" id="reason_${d.id}"/>
+              <button class="btn btn-danger btn-sm" onclick="rejectDeposit(${d.id})">❌ رفض</button>
+            </div>
+          </div>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  } catch(e){ list.innerHTML='<div class="muted">❌ حدث خطأ في التحميل</div>'; }
+}
+
+async function approveDeposit(id, amount, currency) {
+  const amtFmt = currency === 'USD'
+    ? Number(amount).toLocaleString('en-US')
+    : Number(amount).toLocaleString('ar-YE');
+
+  const confirmed = await showConfirmModal(
+    '✅ تأكيد الموافقة',
+    `هل تريد الموافقة على إيداع <strong>${amtFmt} ${currency}</strong>؟<br>
+     <small>سيُضاف المبلغ تلقائياً لحساب المستخدم فوراً</small>`,
+    'موافقة', 'إلغاء'
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const res = await fetch(API + '/admin/deposit-requests/' + id + '/approve', {
+      method: 'POST',
+      headers: headers()
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      loadDeposits();
+      loadOverview();
+
+      if (data && data.user_full_name) {
+        const txRes = await fetch(API + '/admin/transactions', {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({
+            from_name: 'البنك',
+            to_name: data.user_full_name,
+            amount: amount,
+            currency: currency,
+            tx_type: 'deposit',
+            status: 'completed',
+            note: 'إيداع معتمد من الأدمن',
+            ref_number: data.ref_number || null
+          })
+        });
+
+        const txData = await txRes.json();
+
+        if (!txRes.ok) {
+          showToast('⚠️ تمت الموافقة لكن فشل تسجيل المعاملة: ' + (txData.error || 'حدث خطأ'), true);
+          return;
+        }
+      }
+
+      loadAllTx();
+      loadOverview();
+      showToast('✅ تمت الموافقة وإضافة المبلغ');
+    } else {
+      showToast('❌ ' + (data.error || 'حدث خطأ'), true);
+    }
+  } catch (e) {
+    showToast('❌ تعذّر الاتصال بالسيرفر', true);
+  }
+}
+
+async function rejectDeposit(id) {
+  const confirmed = await showConfirmModal(
+    '❌ تأكيد الرفض',
+    'هل أنت متأكد من رفض هذا الطلب؟',
+    'نعم، ارفض', 'تراجع', true
+  );
+  if (!confirmed) return;
+  try {
+    const reason = document.getElementById('reason_'+id)?.value||'';
+    const res  = await fetch(API+'/admin/deposit-requests/'+id+'/reject',{
+      method:'POST', headers:headers(), body:JSON.stringify({reason})
+    });
+    const data = await res.json();
+    if (res.ok) {
+      loadDeposits();
+      loadOverview();
+      showToast('تم رفض الطلب');
+    } else showToast('❌ '+(data.error||'حدث خطأ'), true);
+  } catch(e){ showToast('❌ تعذّر الاتصال بالسيرفر', true); }
+}
+
+async function deleteUser(uid, name) {
+  const confirmed = await showDeleteConfirm(name);
+  if (!confirmed) return;
+  try {
+    const res  = await fetch(API+'/admin/users/'+uid,{method:'DELETE',headers:headers()});
+    const data = await res.json();
+    if (res.ok) {
+      loadUsers();
+      loadOverview();
+      showToast('✅ تم حذف حساب '+name+' بالكامل');
+    } else showToast('❌ '+(data.error||'فشل الحذف'), true);
+  } catch(e){ showToast('❌ تعذّر الاتصال بالسيرفر', true); }
+}
+
+// ══════════════ MODALS & TOAST ══════════════
+function showConfirmModal(title, body, okText='تأكيد', cancelText='إلغاء', isDanger=false) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:9999`;
+    overlay.innerHTML = `
+      <div style="background:var(--card,#fff);border-radius:18px;padding:28px 24px;max-width:400px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+        <h3 style="margin-bottom:12px;color:var(--text,#1a1a1a)">${title}</h3>
+        <p style="color:var(--muted,#666);margin-bottom:20px;font-size:14px;line-height:1.7">${body}</p>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button id="cfOk"
+            style="background:${isDanger?'#e53e3e':'#0d8c6f'};color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:14px;cursor:pointer;font-weight:600">
+            ${okText}
+          </button>
+          <button id="cfCancel"
+            style="background:transparent;color:var(--text,#333);border:1px solid var(--line,#ddd);padding:10px 24px;border-radius:10px;font-size:14px;cursor:pointer">
+            ${cancelText}
+          </button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#cfOk').onclick    = () => { document.body.removeChild(overlay); resolve(true);  };
+    overlay.querySelector('#cfCancel').onclick = () => { document.body.removeChild(overlay); resolve(false); };
+    overlay.onclick = e => { if(e.target===overlay){ document.body.removeChild(overlay); resolve(false); } };
+  });
+}
+
+function showDeleteConfirm(name) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:9999`;
+    overlay.innerHTML = `
+      <div style="background:var(--card,#fff);border-radius:18px;padding:28px 24px;max-width:380px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+        <div style="font-size:48px;margin-bottom:12px">🗑️</div>
+        <h3 style="margin-bottom:8px;color:var(--text,#1a1a1a)">تأكيد الحذف</h3>
+        <p style="color:var(--muted,#666);margin-bottom:20px;font-size:14px;line-height:1.6">
+          هل أنت متأكد من حذف حساب<br>
+          <strong style="color:#e53e3e">${name}</strong>؟<br>
+          <span style="font-size:12px">سيُحذف الحساب وجميع بياناته نهائياً ولا يمكن التراجع</span>
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button id="confirmDel"
+            style="background:#e53e3e;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:14px;cursor:pointer;font-weight:600">
+            نعم، احذف
+          </button>
+          <button id="cancelDel"
+            style="background:var(--card,#f5f5f5);color:var(--text,#333);border:1px solid var(--line,#ddd);padding:10px 24px;border-radius:10px;font-size:14px;cursor:pointer">
+            تراجع
+          </button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#confirmDel').onclick = () => { document.body.removeChild(overlay); resolve(true);  };
+    overlay.querySelector('#cancelDel').onclick  = () => { document.body.removeChild(overlay); resolve(false); };
+    overlay.onclick = e => { if(e.target===overlay){ document.body.removeChild(overlay); resolve(false); } };
+  });
+}
+
+function showToast(msg, isError=false) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:${isError?'#e53e3e':'#1a1a2e'};color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.3);transition:opacity 0.3s`;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>document.body.removeChild(t),300); },3000);
+}
+
+// ══ تشغيل أولي — يفتح على جميع الحسابات مباشرة
+loadUsers();
+loadOverview();
+loadRates();
+</script>
+</body>
+</html>

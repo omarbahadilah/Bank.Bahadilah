@@ -1,0 +1,383 @@
+:root{
+  --bg:#f0f4f8; --card:#ffffff; --text:#1a2332; --muted:#64748b;
+  --line:#e2e8f0; --primary:#0d6e66; --primary2:#0a5a52;
+  --primary-light:#e6f4f2; --accent:#14b8a6;
+  --shadow:0 8px 32px rgba(15,23,42,.08);
+  --radius:20px; --side-w:270px;
+  --danger:#dc2626; --warn:#d97706; --success:#16a34a;
+}
+body.dark{
+  --bg:#0d1117; --card:#161b22; --text:#e6edf3; --muted:#8b949e;
+  --line:#30363d; --primary-light:#0d2621;
+  --shadow:0 8px 32px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;transition:background .25s,color .25s}
+
+
+
+/* ── Typography ─────────────────────────────────────────────── */
+h1{font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.2}
+h2{font-size:18px;font-weight:700;margin-bottom:14px}
+h3{font-size:15px;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+
+
+
+/* ── Card ───────────────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+
+
+
+/* ── Button ─────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:0;border-radius:12px;padding:12px 20px;font-size:14px;font-weight:700;
+  cursor:pointer;transition:.2s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff}
+.btn-danger:hover{opacity:.88}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.btn-full{width:100%}
+.btn-icon{padding:10px;border-radius:10px}
+
+
+
+/* ── Form ───────────────────────────────────────────────────── */
+.field{margin-bottom:16px}
+.field label{display:block;margin-bottom:7px;font-size:13px;color:var(--muted);font-weight:600}
+.field input,.field select,.field textarea{
+  width:100%;padding:13px 16px;border:1.5px solid var(--line);
+  border-radius:12px;font-size:14px;background:var(--card);color:var(--text);
+  outline:none;transition:.2s;font-family:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(20,184,166,.15)}
+body.dark .field input,body.dark .field select,body.dark .field textarea{background:var(--bg)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.field-row{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.field-row select{border-radius:12px 0 0 12px}
+.field-row input{border-radius:0 12px 12px 0}
+
+
+
+/* ── Tags ───────────────────────────────────────────────────── */
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.tag-ok{background:#dcfce7;color:#1e7440}
+.tag-pend{background:#fef3c7;color:#b45309}
+.tag-bad{background:#fee2e2;color:#b91c1c}
+body.dark .tag-ok{background:#1e7440;color:#4ade80}
+body.dark .tag-pend{background:#451a03;color:#fbbf24}
+body.dark .tag-bad{background:#450a0a;color:#f87171}
+
+
+
+/* ── Table ──────────────────────────────────────────────────── */
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:13px 16px;font-size:13px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:700;background:var(--bg);font-size:12px}
+tbody tr:hover td{background:var(--primary-light)}
+tbody tr:last-child td{border-bottom:0}
+
+
+
+/* ── Dashboard layout ───────────────────────────────────────── */
+.layout{display:grid;grid-template-columns:var(--side-w) 1fr;min-height:100vh}
+.side{background:var(--card);border-left:1px solid var(--line);
+  padding:20px 16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+body[dir=ltr] .side{border-left:none;border-right:1px solid var(--line)}
+.main{padding:24px;overflow-y:auto}
+
+
+
+/* ── Sidebar brand ──────────────────────────────────────────── */
+.side-brand{display:flex;align-items:center;gap:12px;padding:8px 4px 16px;border-bottom:1px solid var(--line)}
+.side-logo{width:44px;height:44px;border-radius:14px;overflow:hidden;flex-shrink:0;background:var(--primary-light)}
+.side-logo img{width:100%;height:100%;object-fit:contain}
+
+
+
+/* ── Nav ────────────────────────────────────────────────────── */
+.nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;
+  border:0;background:transparent;border-radius:12px;font-size:14px;font-weight:600;
+  color:var(--muted);cursor:pointer;text-align:right;transition:.15s}
+.nav-btn:hover{background:var(--primary-light);color:var(--primary)}
+.nav-btn.active{background:var(--primary-light);color:var(--primary)}
+.nav-btn .icon{font-size:18px;width:24px;text-align:center}
+#logoutNavBtn{
+  border:1.5px solid rgba(220,38,38,.35);
+  border-radius:12px;
+  margin-top:auto;
+}
+#logoutNavBtn:hover{
+  border-color:var(--danger);
+  background:rgba(220,38,38,.08);
+}
+
+
+/* ── icon ─────────────────────────────────────────── */
+.facebook, .twitter, .instagram {
+  background: #fffefe;
+  color: #7aeac7;
+}
+
+
+/* ── Password field ─────────────────────────────────────────── */
+.pwd-field-wrap {
+  position: relative;
+}
+.pwd-toggle {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0;
+  line-height: 1;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+}
+.pwd-toggle:hover { color: var(--primary); }
+body[dir=ltr] .pwd-toggle { left: auto; right: 10px; }
+
+
+
+/* ── Password tooltip ───────────────────────────────────────── */
+.pwd-tooltip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  min-width: 100%;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  z-index: 999;
+  display: none;
+}
+.pwd-tooltip.show { display: block; }
+.pwd-req {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: #dc2626;
+  transition: color .2s;
+}
+.pwd-req.ok { color: #16a34a; }
+.pwd-req::before { content: '✗'; font-weight: 700; font-size: 13px; }
+.pwd-req.ok::before { content: '✓'; }
+
+
+
+/* ── Password strength ──────────────────────────────────────── */
+.pwd-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 2px;
+}
+.pwd-bars { display: flex; gap: 3px; flex: 1; }
+.pwd-bar {
+  height: 4px;
+  flex: 1;
+  border-radius: 4px;
+  background: var(--line);
+  transition: background .3s;
+}
+.pwd-bar.weak   { background: #e53e3e; }
+.pwd-bar.medium { background: #d97706; }
+.pwd-bar.strong { background: #16a34a; }
+.pwd-label { font-size: 11px; color: var(--muted); min-width: 40px; }
+
+
+
+/* ── Social sidebar (login page) ────────────────────────────── */
+.social-side {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 5;
+}
+body[dir=ltr] .social-side { right: auto; left: 12px; }
+.social-side a {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--muted); font-size: 18px;
+  text-decoration: none; transition: .2s;
+}
+.social-side a:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+
+
+/* ── Form message ───────────────────────────────────────────── */
+.form-msg {
+  position: relative;
+  z-index: 20;
+}
+
+
+/* إخفاء زر المتصفح الافتراضي */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-contacts-auto-fill-button {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+
+
+/* ── Page sections ──────────────────────────────────────────── */
+.page{display:none}.page.active{display:block}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.section{margin-top:18px}
+
+
+
+/* ── Balance card ───────────────────────────────────────────── */
+.balance-num{font-size:clamp(28px,4vw,42px);font-weight:700;color:var(--primary);margin:6px 0 0}
+.balance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.bal-item{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.bal-item strong{display:block;font-size:18px;margin-top:4px;color:var(--primary)}
+
+
+
+/* ── Notification bell ──────────────────────────────────────── */
+.notif-btn{position:relative;background:var(--card);border:1.5px solid var(--line);
+  border-radius:12px;padding:10px 14px;cursor:pointer;font-size:20px}
+.notif-badge{position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;
+  border-radius:999px;font-size:11px;padding:2px 6px;font-weight:700;min-width:20px;text-align:center}
+.notif-panel{position:absolute;top:54px;right:0;width:320px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:100;
+  max-height:380px;overflow-y:auto;display:none}
+.notif-panel.open{display:block}
+.notif-item{padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.notif-item:last-child{border-bottom:none}
+
+
+
+/* ── Exchange rate widget ───────────────────────────────────── */
+.rate-widget{background:linear-gradient(135deg,var(--primary),var(--primary2));
+  color:#fff;border-radius:16px;padding:16px 18px;font-size:13px}
+.rate-widget .rate-row{display:flex;justify-content:space-between;align-items:center;
+  padding:6px 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.rate-widget .rate-row:last-child{border-bottom:none}
+.rate-widget strong{font-size:16px}
+
+
+
+/* ── Modal ──────────────────────────────────────────────────── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;
+  display:none;place-items:center}
+.modal-bg.open{display:grid}
+.modal{background:var(--card);border-radius:20px;padding:28px;max-width:400px;width:90%;
+  box-shadow:0 24px 64px rgba(0,0,0,.25);text-align:center}
+.modal h2{margin-bottom:12px}
+.modal p{color:var(--muted);margin-bottom:22px}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+
+
+
+/* ── Float rate bubble ──────────────────────────────────────── */
+.float-rate{position:fixed;bottom:24px;left:24px;background:var(--primary);color:#fff;
+  border-radius:16px;padding:12px 16px;font-size:13px;z-index:50;box-shadow:var(--shadow);
+  cursor:pointer;line-height:1.8}
+body[dir=ltr] .float-rate{left:auto;right:24px}
+
+
+
+/* ── Social footer ──────────────────────────────────────────── */
+.social-footer{text-align:center;padding:20px;border-top:1px solid var(--line);margin-top:24px}
+.social-links{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.social-links a{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:var(--primary-light);color:var(--primary);font-size:18px;text-decoration:none;transition:.2s}
+.social-links a:hover{background:var(--primary);color:#fff}
+.bank-contact{font-size:13px;color:var(--muted);margin-top:8px;line-height:2}
+
+
+
+/* ── Pill / badge ───────────────────────────────────────────── */
+.pill{padding:7px 14px;border-radius:999px;background:var(--primary-light);
+  color:var(--primary);font-size:13px;font-weight:600}
+
+
+
+/* ── Lang selector ──────────────────────────────────────────── */
+.lang-select{position:absolute;top:16px;left:16px;z-index:10}
+body[dir=ltr] .lang-select{left:auto;right:16px}
+.lang-select select{padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--text);font-size:13px;cursor:pointer}
+
+
+
+/* ── Top Banner (login page) ────────────────────────────────── */
+.top-banner {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 4px solid var(--primary);
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #0d8c6f 0%, #064e3b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 0;
+  height: auto;
+}
+.top-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
+  .grid-2,.grid-3,.balance-grid{grid-template-columns:1fr}
+  .social-side{display:none}
+  .lang-select{top:8px}
+  .float-rate{bottom:80px}
+  .top-banner{height:auto}
+  .top-banner img{width:100%;height:auto}
+  .pwd-tooltip{left:0;right:0;min-width:100%}
+}
+
+
+
+/* ── أرقام الرصيد والمبالغ ──────────────────────────────────── */
+body.dark .balance-num,
+body.dark .bal-item strong{color:#1e7440}
+body.dark table td[style*="color"]{color:#1e7440 !important}
+
+
+.nb-name { color: #0d8c6f !important; }
+.nb-sub  { color: #c9a84c !important; font-weight: 600; }

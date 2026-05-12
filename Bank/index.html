@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>بنك باهديله | دخول</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow: auto;
+    }
+    .navbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+    .nb-brand { display: flex; align-items: center; gap: 12px; }
+    .nb-logo  { width: 44px; height: 44px; flex-shrink: 0; }
+    .nb-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .nb-name  { font-size: 20px; font-weight: 800; }
+    .nb-sub   { font-size: 12px; color: var(--muted); }
+    .lang-wrap { display: flex; gap: 6px; }
+    .lang-btn {
+      padding: 6px 16px; border-radius: 20px;
+      border: 1.5px solid var(--line);
+      background: transparent; color: var(--text);
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .page-wrap {
+      display: flex;
+      min-height: calc(100vh - 68px);
+    }
+    .brand-panel {
+      width: 45%;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #0d8c6f 0%, #064e3b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 36px;
+      position: relative;
+      overflow-y: auto;
+      order: 1;
+    }
+    .brand-panel::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .brand-inner {
+      position: relative;
+      text-align: center;
+      color: #fff;
+      width: 100%;
+      max-width: 360px;
+      direction: rtl;
+    }
+    .brand-logo-img {
+      width: 130px; height: 130px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 20px;
+      filter: drop-shadow(0 4px 20px rgba(0,0,0,.3));
+    }
+    .brand-name    { font-size: 34px; font-weight: 800; letter-spacing: -1px; margin-bottom: 6px; }
+    .brand-tagline { font-size: 14px; opacity: .75; margin-bottom: 32px; }
+    .brand-feats   { display: flex; flex-direction: column; gap: 11px; }
+    .brand-feat {
+      display: flex; align-items: center; gap: 13px;
+      background: rgba(255,255,255,.1);
+      padding: 13px 16px; border-radius: 13px;
+      border: 1px solid rgba(255,255,255,.15);
+      text-align: right;
+    }
+    .feat-ic { font-size: 22px; flex-shrink: 0; }
+    .feat-txt strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .feat-txt span   { font-size: 12px; opacity: .75; }
+    .form-panel {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 48px;
+      overflow-y: auto;
+      order: 2;
+      position: sticky;
+      top: 0;
+      height: calc(100vh - 68px);
+    }
+    .form-box { width: 100%; max-width: 440px; }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--bg); border-radius: 13px;
+      padding: 4px; border: 1.5px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 10px; border: none; background: transparent;
+      color: var(--muted); font-size: 14px; font-weight: 600;
+      border-radius: 10px; cursor: pointer; transition: all .2s;
+    }
+    .tab-btn.active {
+      background: var(--card); color: var(--text);
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: 13px;
+      color: var(--muted); margin-bottom: 5px; font-weight: 500;
+    }
+    .field input, .field select {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--line); border-radius: 11px;
+      background: #ffffff; color: var(--text);
+      font-size: 14px; outline: none; transition: border .2s;
+      font-family: var(--font);
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+    .field input.input-error { border-color: #e53e3e !important; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .phone-row { display: grid; grid-template-columns: 110px 1fr; gap: 9px; direction: ltr; }
+    .phone-hint {
+      font-size: 11px; color: var(--muted);
+      margin-top: 4px; padding-right: 2px;
+      min-height: 16px; transition: color .2s;
+    }
+    .phone-hint.error { color: #e53e3e; font-weight: 600; }
+    .btn-full {
+      width: 100%; padding: 12px;
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 11px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: opacity .2s; margin-top: 4px;
+    }
+    .btn-full:hover { opacity: .87; }
+    .btn-full:disabled { opacity: .5; cursor: not-allowed; }
+    .support-box {
+      margin-top: 16px; padding: 12px 14px;
+      border: 1px dashed var(--line); border-radius: 11px;
+      font-size: 13px; text-align: center; color: var(--muted);
+      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .support-box a { color: var(--primary); text-decoration: none; }
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear,
+    input[type="password"]::-webkit-credentials-auto-fill-button,
+    input[type="password"]::-webkit-contacts-auto-fill-button {
+      display: none !important;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @media (max-width: 800px) {
+      .page-wrap   { flex-direction: column; }
+      .brand-panel { width: 100%; order: 2; padding: 30px 24px; }
+      .form-panel  { order: 1; padding: 28px 20px; }
+      .navbar      { padding: 0 20px; }
+      .top-banner  { height: 110px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nb-brand">
+    <div class="nb-logo">
+      <img src="logo.png" alt="logo"
+           onerror="this.src='';this.parentElement.innerHTML='<span style=&quot;font-size:26px;font-weight:800;color:var(--primary)&quot;>ب</span>'"/>
+    </div>
+    <div>
+      <div class="nb-name" data-i18n="bankName">بنك باهديله</div>
+      <div class="nb-sub" data-i18n="bankSub">Bank Bahadilah</div>
+    </div>
+  </div>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="btnEn" onclick="setLang('en')">English</button>
+    <button class="lang-btn active" id="btnAr" onclick="setLang('ar')">عربي</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- الجانب الأيسر -->
+  <div class="brand-panel">
+    <div class="brand-inner">
+      <img class="brand-logo-img" src="logo.png" alt="logo"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+      <div style="display:none;font-size:56px;font-weight:900;color:#fff;margin-bottom:20px">ب</div>
+      <div class="brand-name" data-i18n="bankName">بنك باهديله</div>
+      <div class="brand-tagline" data-i18n="tagline">مصرفك الذكي الموثوق</div>
+      <div class="brand-feats">
+        <div class="brand-feat">
+          <div class="feat-ic">🔒</div>
+          <div class="feat-txt">
+            <strong data-i18n="f1t">أمان تام</strong>
+            <span data-i18n="f1d">تشفير كامل لبياناتك ومعاملاتك</span>
+          </div>
+        </div>
+        <div class="brand-feat">
+          <div class="feat-ic">💸</div>
+          <div class="feat-txt">
+            <strong data-i18n="f2t">تحويل فوري</strong>
+            <span data-i18n="f2d">أرسل واستقبل الأموال بثوانٍ</span>
+          </div>
+        </div>
+        <div class="brand-feat">
+          <div class="feat-ic">💱</div>
+          <div class="feat-txt">
+            <strong data-i18n="f3t">صرف العملات</strong>
+            <span>YER · SAR · USD</span>
+          </div>
+        </div>
+        <div class="brand-feat">
+          <div class="feat-ic">📱</div>
+          <div class="feat-txt">
+            <strong data-i18n="f4t">متاح 24/7</strong>
+            <span data-i18n="f4d">خدماتك المصرفية في أي وقت</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الجانب الأيمن -->
+  <div class="form-panel">
+    <div class="form-box">
+
+      <div class="top-banner">
+        <img src="logo1.png" alt="logo" onerror="this.parentElement.style.display='none'"/>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLoginBtn"
+                onclick="switchTab('login')" data-i18n="loginTab">تسجيل الدخول</button>
+        <button class="tab-btn" id="tabRegBtn"
+                onclick="switchTab('register')" data-i18n="registerTab">إنشاء حساب</button>
+      </div>
+
+      <!-- ══ تبويب الدخول ══ -->
+      <div class="tab-pane active" id="pane-login">
+        <div class="tabs" style="margin-bottom:14px">
+          <button class="tab-btn active" id="loginByEmailBtn" onclick="switchLoginMethod('email')">📧 البريد إلكتروني</button>
+          <button class="tab-btn" id="loginByPhoneBtn" onclick="switchLoginMethod('phone')">📱 رقم الجوال</button>
+        </div>
+
+        <div id="loginEmailField" class="field">
+          <label data-i18n="emailLabel">البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" placeholder="example@gmail.com"/>
+        </div>
+
+        <div id="loginPhoneField" class="field" style="display:none">
+          <label data-i18n="phoneLabel">رقم الجوال</label>
+          <div class="phone-row">
+            <select id="loginCode" onchange="onLoginCodeChange()">
+              <option value="+967" data-digits="9" data-placeholder="7XXXXXXXX">🇾🇪 +967</option>
+              <option value="+966" data-digits="9" data-placeholder="5XXXXXXXX">🇸🇦 +966</option>
+              <option value="+971" data-digits="9" data-placeholder="5XXXXXXXX">🇦🇪 +971</option>
+              <option value="+1"   data-digits="10" data-placeholder="XXXXXXXXXX">🇺🇸 +1</option>
+              <option value="+44"  data-digits="10" data-placeholder="XXXXXXXXXX">🇬🇧 +44</option>
+            </select>
+            <input type="tel" id="loginPhone" placeholder="7XXXXXXXX"
+                   maxlength="9" oninput="onPhoneInput(this,'loginCode','loginPhoneHint')"/>
+          </div>
+          <div class="phone-hint" id="loginPhoneHint"></div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="pwdLabel">كلمة المرور</label>
+          <div class="pwd-field-wrap">
+            <input type="password" id="loginPwd" style="padding-left:40px"/>
+            <button type="button" class="pwd-toggle" onclick="togglePwd('loginPwd',this)"></button>
+          </div>
+        </div>
+        <button class="btn-full" id="loginBtn" data-i18n="loginBtn">دخول</button>
+        <div class="form-msg" id="loginMsg"></div>
+      </div>
+
+      <!-- ══ تبويب التسجيل ══ -->
+      <div class="tab-pane" id="pane-register">
+        <div class="field-row">
+          <div class="field">
+            <label data-i18n="firstName">الاسم الأول</label>
+            <input type="text" id="regFirst"/>
+          </div>
+          <div class="field">
+            <label data-i18n="fatherName">اسم الأب</label>
+            <input type="text" id="regFather"/>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label data-i18n="grandName">اسم الجد</label>
+            <input type="text" id="regGrand"/>
+          </div>
+          <div class="field">
+            <label data-i18n="familyName">اسم العائلة</label>
+            <input type="text" id="regFamily"/>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="emailLabel">البريد الإلكتروني</label>
+          <input type="email" id="regEmail" placeholder="example@gmail.com"/>
+        </div>
+        <div class="field">
+          <label data-i18n="phoneLabel">رقم الجوال</label>
+          <div class="phone-row">
+            <select id="regCode" onchange="onRegCodeChange()">
+              <option value="+967" data-digits="9" data-placeholder="7XXXXXXXX">🇾🇪 +967</option>
+              <option value="+966" data-digits="9" data-placeholder="5XXXXXXXX">🇸🇦 +966</option>
+              <option value="+971" data-digits="9" data-placeholder="5XXXXXXXX">🇦🇪 +971</option>
+              <option value="+1"   data-digits="10" data-placeholder="XXXXXXXXXX">🇺🇸 +1</option>
+              <option value="+44"  data-digits="10" data-placeholder="XXXXXXXXXX">🇬🇧 +44</option>
+            </select>
+            <input type="tel" id="regPhone" placeholder="7XXXXXXXX"
+                   maxlength="9" oninput="onPhoneInput(this,'regCode','regPhoneHint')"/>
+          </div>
+          <div class="phone-hint" id="regPhoneHint"></div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="pwdLabel">كلمة المرور</label>
+          <div class="pwd-field-wrap">
+            <input type="password" id="regPwd"
+              style="padding-left:40px"
+              oninput="checkPwdStrength(this.value)"
+              onfocus="document.getElementById('pwdTooltip').classList.add('show')"
+              onblur="document.getElementById('pwdTooltip').classList.remove('show')"/>
+            <button type="button" class="pwd-toggle" onclick="togglePwd('regPwd',this)"></button>
+            <div class="pwd-tooltip" id="pwdTooltip">
+              <div class="pwd-req" id="req-upper"></div>
+              <div class="pwd-req" id="req-lower"></div>
+              <div class="pwd-req" id="req-symbol"></div>
+              <div class="pwd-req" id="req-length"></div>
+            </div>
+          </div>
+          <div class="pwd-strength">
+            <div class="pwd-bars">
+              <div class="pwd-bar" id="bar1"></div>
+              <div class="pwd-bar" id="bar2"></div>
+              <div class="pwd-bar" id="bar3"></div>
+            </div>
+            <span class="pwd-label" id="pwdStrengthLabel"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="confirmPwdLabel">تأكيد كلمة المرور</label>
+          <div class="pwd-field-wrap">
+            <input type="password" id="regPwdConfirm" style="padding-left:40px"/>
+            <button type="button" class="pwd-toggle" onclick="togglePwd('regPwdConfirm',this)"></button>
+          </div>
+        </div>
+
+        <button class="btn-full" id="registerBtn" data-i18n="registerBtn">إنشاء الحساب</button>
+        <div class="form-msg" id="registerMsg"></div>
+      </div>
+
+      <div class="support-box">
+        <span>📞 779426640</span>
+        <span>|</span>
+        <span>📧 <a href="mailto:Bahadilah.Bank@gmail.com">Bahadilah.Bank@gmail.com</a></span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- أيقونات السوشال ميديا -->
+<div class="social-side">
+  <a href="https://www.facebook.com/profile.php?id=61589623435895" target="_blank" title="Facebook">f</a>
+  <a href="https://x.com/BahadilahBank" target="_blank" title="X">𝕏</a>
+  <a href="https://www.instagram.com/bahadilah.bank?igsh=MXcwNTd4bGx5am5wcw==" class="social-icon instagram" target="_blank">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9z"/>
+    <path d="M12 7.2A4.8 4.8 0 1 1 7.2 12 4.81 4.81 0 0 1 12 7.2zm0 2A2.8 2.8 0 1 0 14.8 12 2.8 2.8 0 0 0 12 9.2z"/>
+    <circle cx="17.4" cy="6.6" r="1.1"/>
+  </svg>
+</a>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+const EYE_OPEN   = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EYE_CLOSED = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M1 1l22 22"/></svg>`;
+
+// ══ تقييدات الجوال حسب كود الدولة
+const PHONE_RULES = {
+  '+967': { digits: 9,  placeholder: '7XXXXXXXX',  hint_ar: '9 أرقام — مثال: 777123456',  hint_en: '9 digits — e.g. 777123456'  },
+  '+966': { digits: 9,  placeholder: '5XXXXXXXX',  hint_ar: '9 أرقام — مثال: 512345678',  hint_en: '9 digits — e.g. 512345678'  },
+  '+971': { digits: 9,  placeholder: '5XXXXXXXX',  hint_ar: '9 أرقام — مثال: 501234567',  hint_en: '9 digits — e.g. 501234567'  },
+  '+1':   { digits: 10, placeholder: 'XXXXXXXXXX', hint_ar: '10 أرقام — مثال: 2025550100', hint_en: '10 digits — e.g. 2025550100' },
+  '+44':  { digits: 10, placeholder: 'XXXXXXXXXX', hint_ar: '10 أرقام — مثال: 7911123456', hint_en: '10 digits — e.g. 7911123456' },
+};
+
+function getPhoneRule(code) {
+  return PHONE_RULES[code] || { digits: 9, placeholder: 'XXXXXXXXX', hint_ar: '9 أرقام', hint_en: '9 digits' };
+}
+
+function applyPhoneRule(inputEl, hintEl, code) {
+  const rule = getPhoneRule(code);
+  inputEl.maxLength   = rule.digits;
+  inputEl.placeholder = rule.placeholder;
+  hintEl.textContent  = lang === 'ar' ? rule.hint_ar : rule.hint_en;
+  hintEl.classList.remove('error');
+  inputEl.classList.remove('input-error');
+  inputEl.value = '';
+}
+
+function onPhoneInput(inputEl, codeId, hintId) {
+  // أرقام فقط
+  inputEl.value = inputEl.value.replace(/\D/g, '');
+  const code   = document.getElementById(codeId).value;
+  const rule   = getPhoneRule(code);
+  const hint   = document.getElementById(hintId);
+  if (inputEl.value.length > 0 && inputEl.value.length < rule.digits) {
+    hint.textContent = lang === 'ar'
+      ? `⚠️ يجب أن يكون ${rule.digits} أرقام`
+      : `⚠️ Must be ${rule.digits} digits`;
+    hint.classList.add('error');
+    inputEl.classList.add('input-error');
+  } else if (inputEl.value.length === rule.digits) {
+    hint.textContent = lang === 'ar' ? '✅ صحيح' : '✅ Valid';
+    hint.classList.remove('error');
+    hint.style.color = '#16a34a';
+    inputEl.classList.remove('input-error');
+  } else {
+    hint.textContent = lang === 'ar' ? rule.hint_ar : rule.hint_en;
+    hint.classList.remove('error');
+    hint.style.color = '';
+    inputEl.classList.remove('input-error');
+  }
+}
+
+function onLoginCodeChange() {
+  const code  = document.getElementById('loginCode').value;
+  const input = document.getElementById('loginPhone');
+  const hint  = document.getElementById('loginPhoneHint');
+  applyPhoneRule(input, hint, code);
+}
+
+function onRegCodeChange() {
+  const code  = document.getElementById('regCode').value;
+  const input = document.getElementById('regPhone');
+  const hint  = document.getElementById('regPhoneHint');
+  applyPhoneRule(input, hint, code);
+}
+
+// ══ التحقق من رقم الجوال عند الإرسال
+function validatePhone(codeId, inputId, hintId) {
+  const code  = document.getElementById(codeId).value;
+  const input = document.getElementById(inputId);
+  const hint  = document.getElementById(hintId);
+  const rule  = getPhoneRule(code);
+  const val   = input.value.replace(/\D/g, '');
+  if (val.length !== rule.digits) {
+    hint.textContent = lang === 'ar'
+      ? `⚠️ رقم الجوال يجب أن يكون ${rule.digits} أرقام`
+      : `⚠️ Phone must be ${rule.digits} digits`;
+    hint.classList.add('error');
+    input.classList.add('input-error');
+    input.focus();
+    return false;
+  }
+  return true;
+}
+
+function togglePwd(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.innerHTML = EYE_OPEN;
+  } else {
+    input.type = 'password';
+    btn.innerHTML = EYE_CLOSED;
+  }
+}
+
+const LANGS = {
+  ar: {
+    bankName:'بنك باهديله', tagline:'مصرفك الذكي الموثوق',
+    f1t:'أمان تام', f1d:'تشفير كامل لبياناتك ومعاملاتك',
+    f2t:'تحويل فوري', f2d:'أرسل واستقبل الأموال بثوانٍ',
+    f3t:'صرف العملات',
+    f4t:'متاح 24/7', f4d:'خدماتك المصرفية في أي وقت',
+    loginTab:'تسجيل الدخول', registerTab:'إنشاء حساب',
+    emailLabel:'البريد الإلكتروني', pwdLabel:'كلمة المرور',
+    confirmPwdLabel:'تأكيد كلمة المرور',
+    loginBtn:'دخول', registerBtn:'إنشاء الحساب',
+    firstName:'الاسم الأول', fatherName:'اسم الأب',
+    grandName:'اسم الجد', familyName:'اسم العائلة',
+    phoneLabel:'رقم الجوال',
+    pwdWeak:'ضعيفة', pwdMedium:'متوسطة', pwdStrong:'قوية',
+    reqUpper:'حرف كبير واحد على الأقل (A-Z)',
+    reqLower:'حرف صغير واحد على الأقل (a-z)',
+    reqSymbol:'رمز واحد على الأقل (!@#$.)',
+    reqLength:'8 خانات على الأقل',
+  },
+  en: {
+    bankName:'Bank Bahadilah', tagline:'Your Smart Trusted Bank',
+    f1t:'Full Security', f1d:'Complete encryption for your data & transactions',
+    f2t:'Instant Transfer', f2d:'Send & receive money in seconds',
+    f3t:'Currency Exchange',
+    f4t:'Available 24/7', f4d:'Banking services anytime',
+    loginTab:'Sign In', registerTab:'Create Account',
+    emailLabel:'Email Address', pwdLabel:'Password',
+    confirmPwdLabel:'Confirm Password',
+    loginBtn:'Sign In', registerBtn:'Create Account',
+    firstName:'First Name', fatherName:"Father's Name",
+    grandName:"Grandfather's Name", familyName:'Family Name',
+    phoneLabel:'Phone Number',
+    pwdWeak:'Weak', pwdMedium:'Medium', pwdStrong:'Strong',
+    reqUpper:'At least one uppercase letter (A-Z)',
+    reqLower:'At least one lowercase letter (a-z)',
+    reqSymbol:'At least one symbol (!@#$.)',
+    reqLength:'At least 8 characters',
+  }
+};
+
+let lang = localStorage.getItem('lang') || 'ar';
+let loginBusy    = false;
+let registerBusy = false;
+
+function applyLang(l) {
+  lang = l;
+  localStorage.setItem('lang', l);
+  const t = LANGS[l];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (t[k] !== undefined) el.textContent = t[k];
+  });
+  document.getElementById('loginByEmailBtn').textContent = l === 'ar' ? '📧 البريد إلكتروني' : '📧 Email';
+  document.getElementById('loginByPhoneBtn').textContent = l === 'ar' ? '📱 رقم الجوال'      : '📱 Phone';
+  document.getElementById('btnAr').classList.toggle('active', l === 'ar');
+  document.getElementById('btnEn').classList.toggle('active', l === 'en');
+  document.getElementById('req-upper').textContent  = t.reqUpper;
+  document.getElementById('req-lower').textContent  = t.reqLower;
+  document.getElementById('req-symbol').textContent = t.reqSymbol;
+  document.getElementById('req-length').textContent = t.reqLength;
+
+  // تحديث hints الجوال عند تغيير اللغة
+  ['loginCode','regCode'].forEach(codeId => {
+    const isLogin = codeId === 'loginCode';
+    const hintId  = isLogin ? 'loginPhoneHint' : 'regPhoneHint';
+    const inputId = isLogin ? 'loginPhone'     : 'regPhone';
+    const code    = document.getElementById(codeId).value;
+    const rule    = getPhoneRule(code);
+    const hint    = document.getElementById(hintId);
+    const input   = document.getElementById(inputId);
+    if (input.value.length === 0 || !hint.classList.contains('error')) {
+      hint.textContent = l === 'ar' ? rule.hint_ar : rule.hint_en;
+      hint.style.color = '';
+    }
+  });
+}
+
+function setLang(l) { applyLang(l); }
+
+function switchTab(tab) {
+  document.getElementById('tabLoginBtn').classList.toggle('active',   tab === 'login');
+  document.getElementById('tabRegBtn').classList.toggle('active',     tab === 'register');
+  document.getElementById('pane-login').classList.toggle('active',    tab === 'login');
+  document.getElementById('pane-register').classList.toggle('active', tab === 'register');
+}
+
+function msg(id, txt, ok = false) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = txt; el.className = 'form-msg' + (ok ? ' ok' : ''); }
+}
+
+function switchLoginMethod(method) {
+  const emailField = document.getElementById('loginEmailField');
+  const phoneField = document.getElementById('loginPhoneField');
+  const emailBtn   = document.getElementById('loginByEmailBtn');
+  const phoneBtn   = document.getElementById('loginByPhoneBtn');
+  if (method === 'email') {
+    emailField.style.display = 'block';
+    phoneField.style.display = 'none';
+    emailBtn.classList.add('active');
+    phoneBtn.classList.remove('active');
+  } else {
+    emailField.style.display = 'none';
+    phoneField.style.display = 'block';
+    phoneBtn.classList.add('active');
+    emailBtn.classList.remove('active');
+  }
+}
+
+function checkPwdStrength(pwd) {
+  const bars  = [document.getElementById('bar1'), document.getElementById('bar2'), document.getElementById('bar3')];
+  const label = document.getElementById('pwdStrengthLabel');
+  const t     = LANGS[lang];
+  bars.forEach(b => b.className = 'pwd-bar');
+  if (!pwd) { label.textContent = ''; return; }
+  const hasLower  = /[a-z]/.test(pwd);
+  const hasUpper  = /[A-Z]/.test(pwd);
+  const hasSymbol = /[!@#$.]/.test(pwd);
+  const long      = pwd.length >= 8;
+  document.getElementById('req-upper').classList.toggle('ok',  hasUpper);
+  document.getElementById('req-lower').classList.toggle('ok',  hasLower);
+  document.getElementById('req-symbol').classList.toggle('ok', hasSymbol);
+  document.getElementById('req-length').classList.toggle('ok', long);
+  const score = [hasLower, hasUpper, hasSymbol, long].filter(Boolean).length;
+  if (score <= 2) {
+    bars[0].classList.add('weak');
+    label.textContent = t.pwdWeak; label.style.color = '#e53e3e';
+  } else if (score === 3) {
+    bars[0].classList.add('medium'); bars[1].classList.add('medium');
+    label.textContent = t.pwdMedium; label.style.color = '#d97706';
+  } else {
+    bars.forEach(b => b.classList.add('strong'));
+    label.textContent = t.pwdStrong; label.style.color = '#16a34a';
+  }
+}
+
+// ══ تسجيل الدخول
+document.getElementById('loginBtn').onclick = async () => {
+  if (loginBusy) return;
+  const isPhone = document.getElementById('loginByPhoneBtn').classList.contains('active');
+  let identifier = '';
+
+  if (isPhone) {
+    if (!validatePhone('loginCode', 'loginPhone', 'loginPhoneHint')) return;
+    const code  = document.getElementById('loginCode').value;
+    const phone = document.getElementById('loginPhone').value.trim();
+    identifier  = code + phone;
+  } else {
+    identifier = document.getElementById('loginEmail').value.trim();
+    if (!identifier) return msg('loginMsg', lang === 'ar' ? '⚠️ أدخل البريد الإلكتروني' : '⚠️ Enter email');
+  }
+
+  const password = document.getElementById('loginPwd').value;
+  if (!password) return msg('loginMsg', lang === 'ar' ? '⚠️ أدخل كلمة المرور' : '⚠️ Enter password');
+
+  loginBusy = true;
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.textContent = lang === 'ar' ? 'جاري الدخول...' : 'Signing in...';
+  try {
+    const res  = await fetch(API + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: identifier, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { msg('loginMsg', '❌ ' + (data.error || 'Error')); return; }
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('role',  data.role);
+    msg('loginMsg', '✅ ' + (lang === 'ar' ? 'جاري التحويل...' : 'Redirecting...'), true);
+    setTimeout(() => window.location.href = data.role === 'admin' ? 'admin.html' : 'dashboard.html', 600);
+  } catch {
+    msg('loginMsg', '❌ ' + (lang === 'ar' ? 'تعذّر الاتصال بالخادم' : 'Cannot connect to server'));
+  } finally {
+    loginBusy = false;
+    btn.disabled = false;
+    btn.textContent = LANGS[lang].loginBtn;
+  }
+};
+
+document.getElementById('loginPwd').onkeydown = e => {
+  if (e.key === 'Enter') document.getElementById('loginBtn').click();
+};
+
+// ══ إنشاء الحساب
+document.getElementById('registerBtn').onclick = async () => {
+  if (registerBusy) return;
+
+  const first_name  = document.getElementById('regFirst').value.trim();
+  const father_name = document.getElementById('regFather').value.trim();
+  const grand_name  = document.getElementById('regGrand').value.trim();
+  const family_name = document.getElementById('regFamily').value.trim();
+  const email       = document.getElementById('regEmail').value.trim();
+  const phone_code  = document.getElementById('regCode').value;
+  const phone       = document.getElementById('regPhone').value.trim();
+  const password    = document.getElementById('regPwd').value;
+  const pwdConfirm  = document.getElementById('regPwdConfirm').value;
+  const arabicOnly  = /^[\u0600-\u06FF\s]+$/;
+
+  if (!first_name)
+    return msg('registerMsg', lang === 'ar' ? '⚠️ الاسم الأول مطلوب' : '⚠️ First name is required');
+  if (!arabicOnly.test(first_name))
+    return msg('registerMsg', lang === 'ar' ? '⚠️ الاسم الأول يجب أن يكون بالعربي فقط' : '⚠️ First name must be in Arabic');
+  if (!father_name)
+    return msg('registerMsg', lang === 'ar' ? '⚠️ اسم الأب مطلوب' : '⚠️ Father name is required');
+  if (!arabicOnly.test(father_name))
+    return msg('registerMsg', lang === 'ar' ? '⚠️ اسم الأب يجب أن يكون بالعربي فقط' : '⚠️ Father name must be in Arabic');
+  if (!family_name)
+    return msg('registerMsg', lang === 'ar' ? '⚠️ اسم العائلة مطلوب' : '⚠️ Family name is required');
+  if (!arabicOnly.test(family_name))
+    return msg('registerMsg', lang === 'ar' ? '⚠️ اسم العائلة يجب أن يكون بالعربي فقط' : '⚠️ Family name must be in Arabic');
+  if (!email)
+    return msg('registerMsg', lang === 'ar' ? '⚠️ البريد الإلكتروني مطلوب' : '⚠️ Email is required');
+
+  const allowedDomains = ['gmail.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'me.com', 'mac.com'];
+  const emailDomain = email.split('@')[1]?.toLowerCase();
+  if (!emailDomain || !allowedDomains.includes(emailDomain))
+    return msg('registerMsg', lang === 'ar'
+      ? '⚠️ البريد يجب أن يكون Gmail أو Hotmail أو iCloud فقط'
+      : '⚠️ Email must be Gmail, Hotmail, or iCloud only');
+
+  // ✅ التحقق من رقم الجوال حسب الدولة
+  if (!validatePhone('regCode', 'regPhone', 'regPhoneHint'))
+    return msg('registerMsg', lang === 'ar'
+      ? '⚠️ رقم الجوال غير صحيح'
+      : '⚠️ Invalid phone number');
+
+  const pwdRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$.]).{8,}$/;
+  if (!pwdRegex.test(password))
+    return msg('registerMsg', lang === 'ar'
+      ? '⚠️ كلمة المرور: 8 خانات، حرف كبير، حرف صغير، ورمز (!@#$.)'
+      : '⚠️ Password: 8+ chars, uppercase, lowercase & symbol');
+  if (password !== pwdConfirm)
+    return msg('registerMsg', lang === 'ar'
+      ? '⚠️ كلمة المرور وتأكيدها غير متطابقين'
+      : '⚠️ Passwords do not match');
+
+  registerBusy = true;
+  const btn = document.getElementById('registerBtn');
+  btn.disabled = true;
+  btn.textContent = lang === 'ar' ? 'جاري الإنشاء...' : 'Creating...';
+  try {
+    const res  = await fetch(API + '/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ first_name, father_name, grand_name, family_name, email, phone_code, phone, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { msg('registerMsg', '❌ ' + (data.error || 'Error')); return; }
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('role', 'user');
+    msg('registerMsg', '✅ ' + (lang === 'ar' ? 'تم إنشاء الحساب بنجاح، جاري التحويل...' : 'Account created! Redirecting...'), true);
+    setTimeout(() => window.location.href = 'dashboard.html', 800);
+  } catch {
+    msg('registerMsg', '❌ ' + (lang === 'ar' ? 'تعذّر الاتصال بالخادم' : 'Cannot connect to server'));
+  } finally {
+    registerBusy = false;
+    btn.disabled = false;
+    btn.textContent = LANGS[lang].registerBtn;
+  }
+};
+
+try {
+  const tk = localStorage.getItem('token');
+  if (tk) {
+    const p = JSON.parse(atob(tk.split('.')[1]));
+    if (p.exp * 1000 > Date.now())
+      window.location.href = p.role === 'admin' ? 'admin.html' : 'dashboard.html';
+  }
+} catch (e) {}
+
+document.querySelectorAll('.pwd-toggle').forEach(btn => {
+  btn.innerHTML = EYE_CLOSED;
+});
+
+document.querySelectorAll('.field input, .field select').forEach((el, i, arr) => {
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const next = arr[i + 1];
+      if (next) {
+        next.focus();
+      } else {
+        // آخر حقل → اضغط زر الإرسال
+        document.querySelector('.btn-primary').click();
+      }
+    }
+  });
+});
+
+// تهيئة hints الجوال عند التحميل
+onLoginCodeChange();
+onRegCodeChange();
+applyLang(lang);
+</script>
+</body>
+</html>
